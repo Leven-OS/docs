@@ -1628,10 +1628,13 @@ function renderProcs() {
     const toggleBtn = state.tree && !state.search && !state.filterApp && p.hasKids
       ? `<button type="button" class="tree-toggle" data-toggle-pid="${p.pid}" aria-label="${p.collapsed ? "Rozbalit" : "Sbalit"}">${p.collapsed ? "▸" : "▾"}</button>`
       : (state.tree && !state.search && !state.filterApp ? `<span style="width:20px;flex-shrink:0"></span>` : "");
+    const appMeta = p.app ? APP_DATA[state.scenario].find(a => a.id === p.app) : null;
+    const procIcon = appMeta ? appMeta.icon : "gear";
     return `
       <div class="row proc-grid ${sel ? "selected" : ""}" role="option" aria-selected="${sel}" tabindex="0" data-pid="${p.pid}">
         <div class="name-cell" style="padding-left:${indent}px">
           ${toggleBtn}
+          <div class="app-icon">${iconSvg(procIcon)}</div>
           <div class="name-stack">
             <span class="row-name">${escapeHtml(p.name)}</span>
             ${p.system ? `<span class="muted">systém</span>` : (p.ja ? `<span class="muted">toto okno</span>` : "")}
