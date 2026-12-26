@@ -18,6 +18,8 @@ However you got the task, record it before you start and record the result when 
 Stability, clarity, speed, beauty, amount of settings.
 
 ## Where things are
+The map with dependencies: [docs/REPOSITORIES.md](docs/REPOSITORIES.md).
+
 | Repository | What it is | Specification (`docs/specification/`) |
 |---|---|---|
 | `design` | every shared UI element, icons, fonts, wallpapers, tokens | 01, 02, 09 |
