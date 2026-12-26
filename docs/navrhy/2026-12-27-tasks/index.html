@@ -670,6 +670,7 @@
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
+    flex-shrink: 0;
   }
   :root[data-viewport="small"] .tile-row,
   :root[data-viewport="scaled"] .tile-row {
@@ -742,6 +743,7 @@
     background: var(--card);
     border-radius: var(--radius);
     overflow: hidden;
+    flex-shrink: 0;
   }
   .graph-bar {
     min-height: 44px;
@@ -787,13 +789,16 @@
   .cores-wrap[hidden] { display: none; }
   .cores-grid {
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+    gap: 8px;
+  }
+  .core-item {
+    display: flex;
+    flex-direction: column;
     gap: 4px;
-    height: 36px;
-    align-items: end;
   }
   .core-bar {
-    height: 100%;
+    height: 44px;
     background: var(--is-active);
     border-radius: 4px;
     display: flex;
@@ -805,12 +810,21 @@
     background: var(--accent);
     border-radius: 4px;
   }
+  .core-fill.warn { background: var(--warning); }
+  .core-label {
+    font-size: var(--font-small);
+    line-height: var(--lh-small);
+    color: var(--text2);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
 
   /* Group + DetailRow */
   .group {
     background: var(--card);
     border-radius: var(--radius);
     overflow: hidden;
+    flex-shrink: 0;
   }
   .detail-row {
     min-height: calc(40px * var(--scale));
@@ -1536,8 +1550,8 @@ function renderPerf() {
     coresBtn.hidden = false;
     coresBtn.textContent = state.showCores ? "Skrýt jednotlivá jádra" : "Ukázat jednotlivá jádra";
     coresWrap.hidden = !state.showCores;
-    document.getElementById("coresGrid").innerHTML = cur.cores.map(v =>
-      `<div class="core-bar" title="${v} %"><div class="core-fill" style="height:${v}%"></div></div>`
+    document.getElementById("coresGrid").innerHTML = cur.cores.map((v, i) =>
+      `<div class="core-item"><div class="core-bar" title="Jádro ${i + 1}: ${v} %"><div class="core-fill ${v > 80 ? "warn" : ""}" style="height:${v}%"></div></div><div class="core-label">${v} %</div></div>`
     ).join("");
   } else {
     coresBtn.hidden = true;
