@@ -1,17 +1,17 @@
 # Recurring traps in KWin, QML and D-Bus
 
-- Tlačítka z KDecoration už mají vlastní akce, před připojením naší je odpojit (`decoration/decoration.cpp`).
-- Běžící ukázku majitele nepřestavovat pod rukama: zkoušet s `BUILD=~/build-trial`.
-- `wsl … -- příkaz` jde znovu přes shell: rozbalí `$X` a svislítko i v uvozovkách spustí jako další příkaz. Cokoli s `$`, `|` nebo `;` dát do skriptu.
-- Balíčky stavět jen přes `tools/packages/build.sh`, nikdy `dpkg-buildpackage` ve složce projektu.
-- Technický název nesmí končit na `.desktop`, přestanou fungovat zkratky.
-- Repeater nad polem z JS se při změně staví znovu a klik se ztratí: dát mu počet a údaje číst podle `index`.
-- `HoverHandler` patří na předka klikacích prvků. Vedle nich o myši neví a okno se pod ní zavře.
-- ListView přepisuje řádkům `x`, odsazený prvek patří do obalového Itemu.
-- V KWin skriptu je `workspace.cursorPos` živý odkaz, polohu si zkopírovat.
-- `visible: opacity > 0` u ovládání, které se ukáže pohybem myši, ztratí rychlý klik. Psát `visible: ukazane || opacity > 0`.
-- Stín pod průsvitnou plochou ji ztmaví, musí být uvnitř vyříznutý.
-- `kdeglobals` zapsat celé najednou a teprve pak poslat zprávy, jinak si programy KDE nechají starou verzi.
-- Okno v QML zakládat přes `Instantiator`. `Loader`, který sám není v okně, ho nechá skryté bez jediné chyby.
-- Do odpovědi pro D-Bus nikdy prázdnou `QVariant`, libdbus shell ukončí.
-- QML soubor v shellu nesmí mít jméno, které už je ve `design/components/`: založí se ten společný.
+- Buttons from KDecoration already have their own actions, disconnect them before connecting ours (`decoration/decoration.cpp`).
+- Do not rebuild the owner's running demo under their hands: test with `BUILD=~/build-trial`.
+- `wsl … -- příkaz` goes through a shell again: it expands `$X` and runs a pipe character, even in quotes, as a further command. Put anything with `$`, `|` or `;` into a script.
+- Build packages only through `tools/packages/build.sh`, never `dpkg-buildpackage` in the project folder.
+- The technical name must not end in `.desktop`, shortcuts stop working.
+- A Repeater over a JS array is rebuilt on change and the click is lost: give it a count and read the data by `index`.
+- `HoverHandler` belongs on an ancestor of the clickable elements. Next to them it does not know about the mouse and the window closes under it.
+- ListView overwrites the rows' `x`, an indented element belongs in a wrapping Item.
+- In a KWin script `workspace.cursorPos` is a live reference, copy the position.
+- `visible: opacity > 0` on a control that appears on mouse movement loses a quick click. Write `visible: ukazane || opacity > 0`.
+- A shadow under a translucent surface darkens it, it must be cut out inside.
+- Write `kdeglobals` whole at once and only then send the messages, otherwise KDE programs keep the old version.
+- Create a window in QML through `Instantiator`. A `Loader` that is not itself in a window leaves it hidden without a single error.
+- Never put an empty `QVariant` into a D-Bus reply, libdbus terminates the shell.
+- A QML file in the shell must not have a name that is already in `design/components/`: the shared one gets created.
