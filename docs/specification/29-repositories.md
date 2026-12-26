@@ -43,14 +43,15 @@ The website and user guide get a repository once they exist. Zima Connect stays 
 - Instead of copying sources into each app they are libraries compiled once.
 - The `aplikace()` recipe and the common app startup are in `vzhled` (the future `design`).
 
-**Every part builds by itself** (done 26. 12. 2026): `node tools/split/split.mjs <složka>` splits the project into 16 future repositories from their own files only. All 16 built without the rest of the project and their tests passed.
-- Order from the bottom: `platform` (also with the common recipe `cmake/Zaklad.cmake` and the technical name) → `design` → the others.
-- A repository brings shared parts itself in sources and at a pinned version (`cmake/casti.cmake`). Whoever has them side by side adds `-DCASTI=<složka>`. Reason: the resulting program is the same as today and there is no need to watch that installed library versions match. Price: each app compiles design again, about 2 to 3 minutes; `ccache` helps.
+**Every part builds by itself** (done 26. 12. 2026): `node tools/split/split.mjs <folder>` splits the project into 16 future repositories from their own files only. All 16 built without the rest of the project and their tests passed.
+- Order from the bottom: `platform` (also with the common recipe `cmake/Base.cmake` and the technical name) → `design` → the others.
+- A repository brings shared parts itself in sources and at a pinned version (`cmake/parts.cmake`). Whoever has them side by side adds `-DPARTS=<folder>`. Reason: the resulting program is the same as today and there is no need to watch that installed library versions match. Price: each app compiles design again, about 2 to 3 minutes; `ccache` helps.
 - Whoever wants only a piece of `platform` lists it in `PLATFORM_CASTI`.
 - Where a button would lead into a part that is missing (Store → Settings, Settings → Store), it is not shown.
 
 **Remaining:**
-- Pin the versions of `platform` and `design` to real tags, for now it says `main`. Downloading from GitHub can be tried only after the repositories are created.
+- Pin the versions of `platform` and `design` to real tags, for now it says `main`. Fetching them from GitHub during a build needs access to the private repositories and has not been tried.
+- `.github` has the constitution only; contributing, security and code of conduct are not written.
 - Packages (`debian/`) are built from the whole project. After the split each repository has its own and `os` assembles them.
 - The list of what opens with what (`aplikace/CMakeLists.txt`) composes data of all apps → `os`.
 - Lock and sign-in compile pieces of the shell directly. All of it is in `desktop`, an internal library is enough.

@@ -15,12 +15,12 @@ Everything that has to happen before Leven OS can be released, stage by stage. T
 | [E. Work, play, safety, help](E-work-play-safety-help.md) | work, entertainment, safety, help | 1 | 7 | 11 | 19 | not finished | a person moves over from Windows without anyone's help |
 | [F. Public trial and release](F-public-trial-and-release.md) | public trial and release | 0 | 1 | 9 | 10 | not finished | at least 4 out of 5 people manage each of the ten tasks from the brief without advice |
 | [G. Life after release](G-after-release.md) | keep the released system safe and working | – | – | – | – | runs all the time | none, it runs all the time |
-| [R. Repositories and English](R-repositories-and-english.md) | the project lives in separate repositories in the Leven-OS organisation, everything in English | 2 | 4 | 7 | 13 | not finished | a fresh download from GitHub passes the full test suite, builds an image and installs |
-| **Total** |  | 9 | 41 | 54 | 104 | not finished |  |
+| [R. Repositories and English](R-repositories-and-english.md) | the project lives in separate repositories in the Leven-OS organisation, everything in English | 5 | 3 | 5 | 13 | not finished | a fresh download from GitHub passes the full test suite, builds an image and installs |
+| **Total** |  | 12 | 40 | 52 | 104 | not finished |  |
 
-**Open items by what they wait for** (an item can wait for more things): work 55, computer 43, owner 14, people 5, outside 5.
+**Open items by what they wait for** (an item can wait for more things): work 52, computer 43, owner 14, people 5, outside 5.
 
-**Finished items:** R2 (2026-12-26), A4 (2026-12-25), A5 (2026-12-25), A19 (2026-12-25), B0 (2026-12-25), C1 (2026-12-25), E1 (2026-12-25), R1 (2026-12-25), A1 (2026-12-24).
+**Finished items:** R4 (2026-12-27), R2 (2026-12-26), R3 (2026-12-26), R10 (2026-12-26), A4 (2026-12-25), A5 (2026-12-25), A19 (2026-12-25), B0 (2026-12-25), C1 (2026-12-25), E1 (2026-12-25), R1 (2026-12-25), A1 (2026-12-24).
 <!-- overview:end -->
 
 ## What holds us back most
