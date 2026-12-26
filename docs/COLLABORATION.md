@@ -59,7 +59,7 @@ A mention `@jméno` on GitHub notifies the real account of that name, which is w
 ## Text for an agent that does not see the rules itself
 ```text
 You are one of several agents working on Leven OS. Claude is the technical director; the owner decides and may give you tasks directly.
-Read AGENTS.md in Leven-OS/docs first and follow it, then only the specification files it lists for this area.
+Read AGENTS.md first and follow it, then only the specification files it lists for this area.
 Task: <what you want, why, and what must not change>
 If you cannot write to the repository, answer with one Markdown document with exactly these headings:
 Question or goal, Answer, Evidence, Not verified, Recommendation, Owner must decide.

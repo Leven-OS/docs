@@ -72,23 +72,23 @@ const legibleUpTo = theme => { const s = t.nastavitelne.transparency; let p = s.
 const q = h => JSON.stringify(h.length > 7 ? '#' + h.slice(7) + h.slice(1, 7) : h), V = n => n[0].toUpperCase() + n.slice(1);
 const without = (o, ...k) => Object.fromEntries(Object.entries(o).filter(([j]) => !k.includes(j)));
 const ploche = (o, pre) => Object.entries(o).filter(([, v]) => typeof v === 'number').map(([k, v]) => `    readonly property ${Number.isInteger(v) ? 'int' : 'real'} ${pre}${V(k)}: ${v}`);
-writeFileSync(new URL('../../design/Tokens.qml', dir), `// Vygenerováno z docs/specification/tokens.json. Neupravovat, launcherAction node docs/specification/tokens.mjs
+writeFileSync(new URL('../../design/Tokens.qml', dir), `// Generated from docs/specification/tokens.json. Do not edit, run node docs/specification/tokens.mjs
 pragma Singleton
 import QtQuick
 import Design.Core
 
 QtObject {
-    // Tohle mění člověk v Nastavení
+    // Changed by the user in Settings
     readonly property bool dark: Settings.dark
     readonly property bool reduceMotion: Settings.reduceMotion
     readonly property bool contrast: Settings.contrast
-    // Prvky without rámečku ho dostanou onlyKind ve vysokém kontrastu
+    // Borderless elements get one only in high contrast
     readonly property int frame: contrast ? 1 : 0
-    readonly property bool spaces: Settings.spaces            // vše ve vzduchu, nebo vše přilepené ke krajům
+    readonly property bool spaces: Settings.spaces            // everything floating, or everything docked to the edges
     readonly property string tint: Settings.palette
     readonly property int transparency: Settings.transparency
     readonly property int corners: Settings.corners
-    // Panel mění výšku celý, icons a tlačítka s ním
+    // The whole panel changes height, icons and buttons with it
     readonly property int panelDimension: Settings.panelSize
     readonly property int panelButtonWidth: panelDimension + ${t.size.tlacitkoPaneluSirka - t.size.panel}
     readonly property int menuButtonWidth: panelDimension + ${t.size.tlacitkoMenuSirka - t.size.panel}
@@ -110,10 +110,10 @@ QtObject {
     readonly property var contrasting: (${JSON.stringify(Object.fromEntries(Object.entries(contrasting).map(([m, c]) => [m, Object.fromEntries(Object.entries(c).map(([r, v]) => [r, JSON.parse(q(v))]))])))})
     readonly property var basic: (palettes[tint] || palettes.mint)[dark ? "dark" : "light"]
     readonly property var pack: contrast ? Object.assign({}, basic, contrasting[dark ? "dark" : "light"]) : basic
-    // Pro areas, které arePresent tmavé v obou vzhledech (ostrůvek)
+    // For surfaces dark in both themes (the island)
     readonly property var darkAreas: contrast ? Object.assign({}, (palettes[tint] || palettes.mint).dark, contrasting.dark) : (palettes[tint] || palettes.mint).dark
     readonly property int legibleUpTo: dark ? ${legibleUpTo('dark')} : ${legibleUpTo('light')}
-    // Prostřední place posuvníku = schválený návrh, toLeft úplně krytá area
+    // Slider middle = approved design, left end = fully opaque surface
     function translucency(tint) { const b = Qt.color(tint); return Qt.rgba(b.r, b.g, b.b, Math.max(0.05, 1 - (1 - b.a) * transparency / ${t.nastavitelne.transparency.defaults})) }
 
 ${Object.keys(t.tint.dark).map(k => `    readonly property color ${k}: ${/^area|^panel$|^overlay$|^sidebarSurface$/.test(k) ? `translucency(pack.${k})` : `pack.${k}`}`).join('\n')}
@@ -126,13 +126,13 @@ ${Object.entries(t.motion).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `
 }
 `);
 
-writeFileSync(new URL('../../design/src/bounds.h', dir), `// Vygenerováno z docs/specification/tokens.json. Neupravovat, launcherAction node docs/specification/tokens.mjs
+writeFileSync(new URL('../../design/src/bounds.h', dir), `// Generated from docs/specification/tokens.json. Do not edit, run node docs/specification/tokens.mjs
 #pragma once
 struct Bound { int least, most, defaults; };
 ${Object.entries(t.nastavitelne).filter(([k]) => k !== '$description').map(([k, m]) => `inline constexpr Bound Bound${V(k)}{${m.least}, ${m.most}, ${m.defaults}};`).join('\n')}
 `);
 
-writeFileSync(new URL('../../design/src/fonts.h', dir), `// Vygenerováno z docs/specification/tokens.json. Neupravovat, launcherAction node docs/specification/tokens.mjs
+writeFileSync(new URL('../../design/src/fonts.h', dir), `// Generated from docs/specification/tokens.json. Do not edit, run node docs/specification/tokens.mjs
 #pragma once
 struct FontSet { const char *id, *text, *accentFamily; };
 inline constexpr FontSet FontSets[] = {
@@ -141,12 +141,12 @@ ${Object.entries(t.fonts).filter(([k]) => k !== '$description').map(([id, p]) =>
 `);
 
 const argb = h => '0x' + (h.length > 7 ? h.slice(7) : 'ff') + h.slice(1, 7), role = Object.keys(t.tint.dark);
-writeFileSync(new URL('../../design/src/colors.h', dir), `// Vygenerováno z docs/specification/tokens.json. Neupravovat, launcherAction node docs/specification/tokens.mjs
+writeFileSync(new URL('../../design/src/colors.h', dir), `// Generated from docs/specification/tokens.json. Do not edit, run node docs/specification/tokens.mjs
 #pragma once
 #include <QColor>
 #include <QStringView>
 #include <algorithm>
-// Stejné colors jako Tokens.qml, pro části without QML: rám wins a colors cizích aplikací
+// Same colors as Tokens.qml for parts without QML: window frames and colors of other apps
 namespace Colors {
 struct Pack { QRgb ${role.join(', ')}; };
 inline constexpr int WallpaperStep = ${t.colors.wallpaper.step};
@@ -176,9 +176,9 @@ inline QColor translucency(QRgb tint, int transparency)
     b.setAlphaF(std::max(0.05f, 1 - (1 - b.alphaF()) * transparency / ${t.nastavitelne.transparency.defaults}));
     return b;
 }
-// Terminál: červená, zelená, žlutá, modrá, fialová, tyrkysová
+// Terminal: red, green, yellow, blue, purple, cyan
 inline constexpr QRgb Terminal[2][6] = {{${t.terminal.light.map(argb).join(', ')}}, {${t.terminal.dark.map(argb).join(', ')}}};
-// Windows se světlým levým pruhem: end třídy windows, šířka pruhu, od jaké šířky windows
+// Windows with a light left strip: window class suffix, strip width, minimum window width
 inline constexpr struct { const char *className; int breadth, od; } SideWindows[] = {
 ${Object.entries(t.bokOken).filter(([k]) => k !== '$description').map(([k, b]) => `    {".${k}", ${b.breadth}, ${b.od}},`).join('\n')}
 };
