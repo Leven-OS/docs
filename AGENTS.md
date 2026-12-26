@@ -2,7 +2,7 @@
 
 Leven OS is a Linux desktop system meant to replace Windows 11 for ordinary people: a shell on KWin (Qt 6, QML, C++), its own apps (Rust + QML), Ubuntu 26.04 base. The measure of quality is the owner's mum: if she cannot work it out, it is not done.
 
-**This is the central repository: rules, specifications and cross-cutting tasks. The code is not in Leven-OS yet; folder names below describe the code. Without code access, do research, design and review only.**
+**This is the central repository: rules, specifications and cross-cutting tasks. The code is in the other private repositories of Leven-OS; change it there, on a branch, with a pull request. Without code access, do research, design and review only.**
 
 The owner's decisions (`docs/ROZHODNUTI.md`) are private and not here: ask the owner or the director before proposing a look or behaviour.
 
@@ -18,26 +18,23 @@ However you got the task, record it before you start and record the result when 
 Stability, clarity, speed, beauty, amount of settings.
 
 ## Where things are
-| Folder | What it is | Specification (`docs/specification/`) |
+| Repository | What it is | Specification (`docs/specification/`) |
 |---|---|---|
-| `design/` | every shared UI element, icons, fonts, wallpapers; tokens are generated from `docs/specification/tokens.json` | 01, 02, 09 |
-| `platform/` | windowless libraries and services shared by everything | 04, 24, 29 |
-| `shell/`, `decoration/` | panel, menu, window frames | 02, 10, 26 |
-| `lockscreen/`, `greeter/`, `authprompt/`, `session/` | lock, sign-in, admin password, session start | 21 |
-| `settings/` | Settings app | 10, 19 |
-| `apps/<name>/` | one program each | 09 |
-| `apps/store/`, `apps/downloads/`, `store/` | Store, downloaded installers, Flatpak, `.deb`, AppImage, Windows programs | 14, 16, 18, 23 |
-| `apps/installer/` | installing the system | 27, 28 |
-| `updates/`, `debian/`, `tools/packages/`, `tools/image/` | updates with rollback, packages, disk image | 11 |
-| `tools/test-linux/` | test system and click scenarios | 06 |
-| `cizi/` | frozen third-party copy, do not touch | |
+| `design` | every shared UI element, icons, fonts, wallpapers, tokens | 01, 02, 09 |
+| `platform` | windowless libraries and services shared by everything | 04, 24, 29 |
+| `desktop` | panel, menu, window frames, lock, sign-in, admin password, session, Settings | 02, 10, 19, 21, 26 |
+| `files`, `photos`, `player`, `pdf`, `editor`, `calculator`, `clock`, `calendar`, `tasks`, `screenshot` | one program each | 09 |
+| `store` | Store, downloaded installers, Flatpak, `.deb`, AppImage, Windows programs | 14, 16, 18, 23 |
+| `installer` | installing the system | 27, 28 |
+| `os` | updates with rollback, packages, disk image | 11 |
+| `leven` | puts all of the above into one tree (`layout.txt`), test system and click scenarios | 06 |
 
 ## Rules
 - Read the code before changing it. Code and comments in English. A comment only when needed, one short sentence saying what happens; reasons go to `docs/`.
 - One task at a time, inside one area. Other ideas go to "Odložené nápady" in `docs/PLAN.md`.
-- A UI element exists once, in `design/components/`. No private copies in apps or the shell.
-- Colours, spacing, radii, fonts and animations only from `docs/specification/tokens.json`.
-- No part reaches into another part's folder (`docs/specification/29-repozitare.md`).
+- A UI element exists once, in `design` (`components/`). No private copies in apps or the shell.
+- Colours, spacing, radii, fonts and animations only from `tokens.json` (in `design`).
+- No part reaches into another part's folder (`docs/specification/29-repositories.md`).
 - Before designing anything, ask what the owner already decided and see how Windows, macOS, GNOME and ChromeOS solve it. Show results on a small, a large and a scaled screen.
 - Do not change an approved decision without the owner.
 - Done means run and verified. Say what you could not check.
@@ -45,13 +42,13 @@ Stability, clarity, speed, beauty, amount of settings.
 - Recurring traps are listed in [docs/TRAPS.md](docs/TRAPS.md). Read them before touching the shell.
 
 ## Build and test
-Full tests need Ubuntu 26.04 with KWin 6.6; on the owner's computer that is the WSL system `desktop-vyvoj` (setup is in the code repository).
+Full tests need Ubuntu 26.04 with KWin 6.6; on the owner's computer that is the WSL system `desktop-vyvoj` (setup is in `leven`, `tools/test-linux/`).
 
 ```bash
-wsl -d desktop-vyvoj -- tools/test-linux/zkousky.sh <output folder> [scenario name ...]
-node docs/specification/tokens.mjs   # tokens are valid
-node tools/boundary.mjs            # no part reaches into another
-node tools/translations.mjs        # every sentence has Czech
+git clone https://github.com/Leven-OS/leven && cd leven
+bash assemble.sh                                  # clones the rest into repos/, links them into tree/
+bash tree/tools/test-linux/zkousky.sh <output folder> [scenario name ...]
+cd tree && node tools/boundary.mjs && node tools/translations.mjs
 ```
 
 If you cannot run the tests where you are, say "not run" in the pull request. Never write that something works because it looks right.
