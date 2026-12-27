@@ -15,3 +15,4 @@
 - Create a window in QML through `Instantiator`. A `Loader` that is not itself in a window leaves it hidden without a single error.
 - Never put an empty `QVariant` into a D-Bus reply, libdbus terminates the shell.
 - A QML file in the shell must not have a name that is already in `design/components/`: the shared one gets created.
+- A QML property or color role must not be named `on` plus a capital letter: QML reads it as a signal handler and drops it silently (black text on buttons).

@@ -33,6 +33,8 @@ const sets = Object.fromEntries(odstiny.map(([n, p]) => [n, Object.fromEntries(O
 const contrasting = Object.fromEntries(Object.entries(t.contrast).filter(([k]) => k !== '$description'));
 const zkousene = Object.values(sets).flatMap(m => Object.entries(m).flatMap(([theme, c]) => [[theme, c], [theme + ' s vysokým kontrastem', { ...c, ...contrasting[theme] }]]));
 rule0(Object.values(contrasting).every(c => Object.keys(c).every(k => k in t.tint.dark)), 'vysoký kontrast přepisuje jen známé role');
+// QML reads a name like onSomething as a signal handler and drops the value
+rule0(Object.keys(t.tint.dark).every(k => !/^on[A-Z]/.test(k)), 'no color role starts with "on"');
 for (const [mode, c] of zkousene) {
   if (mode.includes('contrast')) for (const k of ['topSurface', 'sidebarSurface', 'overlay', 'panel', 'raised', 'button']) for (const s of ['text', 'text2']) need(mode, s + ' na ploše', con(rgba(c[s]).slice(0, 3), rgba(c[k]).slice(0, 3)), 12);
   // Plocha: rozmazaná tapeta je v nejhorším případě úplně bílá nebo úplně černá, stačí norma 4,5.
@@ -51,9 +53,9 @@ for (const [mode, c] of zkousene) {
   // Vybraná věc je krytá plocha, leží na ní jen text a znaky v jeho barvě
   for (const st of ['greenHover']) for (const k of ['text', 'text2']) need(mode, k + ' na vybraném', con(over(c[k], over(c.chosenCount, [0, 0, 0])), over(c[st], over(c.chosenCount, [0, 0, 0]))), 4.5);
   for (const w of kraje) need(mode, 'text v boku', con(over(c.text, [0, 0, 0]), over(c.sidebarSurface, w)), 4.5);
-  need(mode, 'znak v kolečku okna', con(over(c.onWheel, [0, 0, 0]), over(c.wheelTurn, over(c.backdrop, [0, 0, 0]))), 4.5);
+  need(mode, 'znak v kolečku okna', con(over(c.wheelText, [0, 0, 0]), over(c.wheelTurn, over(c.backdrop, [0, 0, 0]))), 4.5);
   for (const [i, b] of t.terminal[mode.split(' ')[0]].entries()) need(mode, 'barva terminálu ' + (i + 1), con(rgba(b).slice(0, 3), rgba(c.backdrop).slice(0, 3)), 4.5);
-  need(mode, 'text na výplni', con(over(c.onFill, [0, 0, 0]), over(c.fill, [0, 0, 0])), 4.5);
+  need(mode, 'text na výplni', con(over(c.fillText, [0, 0, 0]), over(c.fill, [0, 0, 0])), 4.5);
 }
 for (const [k, [v, m]] of Object.entries(worst)) { const ok = v >= m; bad += !ok; console.log(`${ok ? 'OK ' : 'ERROR'} ${k}: ${v.toFixed(2)} (nutno ${m})`); }
 const rule = rule0;
@@ -201,7 +203,7 @@ section{padding:32px max(24px,calc(50vw - 520px)) 48px;background:var(--backdrop
 h1{font:600 24px/32px Albert Sans}h2{font:600 14px/20px Albert Sans;margin:24px 0 12px;color:var(--text2)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 48px}small{font:450 13px/18px Albert Sans;color:var(--text2);margin-left:8px}.two p{margin-bottom:8px}
 figure{display:grid;gap:8px;justify-items:center;font-size:13px}.rs,.sp,.aks,.ui{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.rs i{width:72px;height:72px;background:var(--raised);border:1px solid var(--fieldMargin)}.sp i{height:24px;background:var(--accent)}
 button,input{font:inherit;color:inherit;border:0;background:none}.good button{display:block;width:100%;height:40px;border-radius:8px;text-align:left;padding:0 12px}.sel{background:var(--chosenCount)!important}
-.ak{padding:8px 16px;border-radius:8px;font-weight:600}.ui{align-items:center}.ui>button{height:36px;padding:0 16px;border-radius:8px;font-weight:600}.pri{background:var(--fill)!important;color:var(--onFill)}.sec{background:var(--chosenCount)!important}.foc{outline:2px solid var(--accent);outline-offset:2px}
+.ak{padding:8px 16px;border-radius:8px;font-weight:600}.ui{align-items:center}.ui>button{height:36px;padding:0 16px;border-radius:8px;font-weight:600}.pri{background:var(--fill)!important;color:var(--fillText)}.sec{background:var(--chosenCount)!important}.foc{outline:2px solid var(--accent);outline-offset:2px}
 .ui>input{height:36px;border-radius:8px;padding:0 12px;border:1px solid var(--fieldMargin)}.tg{display:flex;gap:8px;align-items:center}.tg input{position:absolute;opacity:0}.tg i{width:40px;height:24px;border-radius:99px;background:var(--fieldMargin);padding:4px}.tg i:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:var(--backdrop)}.tg :checked+i{background:var(--accent)}.tg :checked+i:before{margin-left:16px}.tg :focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}.er{color:var(--error);font-weight:600}
 </style>${page('light')}${page('dark')}</html>`);
 console.log(bad ? `\n${bad} chyb` : '\nVše v pořádku, sample-sheet.html a Tokens.qml vytvořeny'); process.exit(bad ? 1 : 0);
