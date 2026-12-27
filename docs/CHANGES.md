@@ -2,6 +2,7 @@
 
 Newest first, one line per finished task: date, agent, parts touched, what changed, link to the pull request or commit.
 
+- 2026-12-27, Claude, all: repositories except `internal` made public on the owner's instruction; secret scanning, private vulnerability reporting and protection of `main` turned on; documentation licence and security policy added.
 - 2026-12-27, Claude, os: compressed memory (zram) on after installation and serial console for the update trial disk, merged (os#2, os#3; A30 stays partial).
 - 2026-12-27, Claude, platform, design, desktop, tasks, leven: power mode as a dropdown in Task Manager and a tile in quick settings, approved by the owner (platform#2, design#3, desktop#3, tasks#4, leven#3; merged).
 - 2026-12-27, Antigravity, tasks/docs: Task Manager source research, approved clickable prototype (docs#5), and implementation in `Leven-OS/tasks` (tasks#2, leven#2; built, tested and merged by Claude; no package or image built yet).
