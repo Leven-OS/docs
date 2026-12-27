@@ -919,6 +919,10 @@
     justify-content: space-between;
     gap: 8px;
   }
+  :root[data-shot="1"] .preview-bar,
+  :root[data-shot="1"] .legend { display: none !important; }
+  :root[data-shot="1"] body { padding: 0; }
+  :root[data-shot="1"] .stage { max-width: none; min-height: 100vh; border-radius: 0; padding: 32px; }
 </style>
 </head>
 <body>
@@ -1861,6 +1865,15 @@ document.addEventListener("keydown", e => {
     else if (state.detailOpen) { state.detailOpen = false; render(); }
   }
 });
+
+// Optional query parameters for clean automated previews (?page=perf&theme=light&shot=1)
+const params = new URLSearchParams(location.search);
+if (params.get("shot") === "1") document.documentElement.dataset.shot = "1";
+if (params.get("theme")) document.documentElement.dataset.theme = params.get("theme");
+if (params.get("viewport")) document.documentElement.dataset.viewport = params.get("viewport");
+if (params.get("scenario")) state.scenario = params.get("scenario");
+if (params.get("page")) state.page = params.get("page");
+if (params.get("cores") === "1") state.showCores = true;
 
 render();
 </script>
