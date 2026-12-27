@@ -1,0 +1,1936 @@
+<!doctype html>
+<html lang="cs" data-theme="dark" data-viewport="large" data-scenario="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Správce úloh — návrh pro Leven OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500&family=Sora:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Tokens exclusively from Leven-OS/design/tokens.json */
+  :root {
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --radius: 8px;
+    --font-family: "Sora", "Noto Sans", system-ui, sans-serif;
+    --scale: 1;
+    --font-small: calc(13px * var(--scale));
+    --lh-small: calc(17px * var(--scale));
+    --font-text: calc(14px * var(--scale));
+    --lh-text: calc(19px * var(--scale));
+    --font-heading: calc(18px * var(--scale));
+    --lh-heading: calc(24px * var(--scale));
+    --font-large: calc(28px * var(--scale));
+    --lh-large: calc(36px * var(--scale));
+    --size-titlebar: 42px;
+    --size-toolbar: 48px;
+    --size-status: 32px;
+    --size-control: calc(36px * var(--scale));
+    --size-row: calc(42px * var(--scale));
+    --size-sidebar-entry: calc(44px * var(--scale));
+    --size-sidebar: 208px;
+    --dur-instant: 80ms;
+    --dur-small: 140ms;
+    --dur-medium: 200ms;
+    --shadow-1: 0 1px 2px #00130f40;
+    --shadow-2: 0 24px 60px -14px #00130fb3;
+    --shadow-3: 0 28px 72px -14px #00130fcc;
+  }
+
+  /* Dark theme tokens (tint.dark) */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --top-surface: #161a19f5;
+    --sidebar-surface: #1f2523f5;
+    --bar: #00000040;
+    --lowered: #00000059;
+    --card: #ffffff12;
+    --button: #ffffff1a;
+    --active-field: #ffffff24;
+    --is-active: #ffffff1f;
+    --chosen: #19764a;
+    --raised: #262d2b;
+    --backdrop: #161a19;
+    --text: #f6f8f7;
+    --text2: #d2dad7;
+    --line: #ffffff17;
+    --margin: #ffffff3d;
+    --hover: #ffffff12;
+    --keystroke: #ffffff1f;
+    --field-margin: #ffffffa6;
+    --fill: #19764a;
+    --is-on: #23a566;
+    --on-fill: #ffffff;
+    --accent: #9cf5c4;
+    --close-action: #c93f33;
+    --error: #ffe0dc;
+    --warning: #ffe3a3;
+    --success: #9cf5c4;
+    --wallpaper-bg: radial-gradient(120% 90% at 18% 15%, #c9fae0 0%, #8de5bc 42%, #4eb88a 78%, #215945 100%);
+    --stage-bg: #0f1312;
+    --stage-text: #d2dad7;
+    --stage-pill: #1f2523;
+  }
+
+  /* Light theme tokens (tint.light) */
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --top-surface: #fafbfbf7;
+    --sidebar-surface: #eef2f0f7;
+    --bar: #0f1f1a0d;
+    --lowered: #0f1f1a12;
+    --card: #ffffffb3;
+    --button: #0f1f1a14;
+    --active-field: #ffffffe6;
+    --is-active: #0f1f1a1c;
+    --chosen: #a9dcc1;
+    --raised: #ffffff;
+    --backdrop: #fafbfb;
+    --text: #141a18;
+    --text2: #414a47;
+    --line: #0f1f1a14;
+    --margin: #0f1f1a33;
+    --hover: #0f1f1a0f;
+    --keystroke: #0f1f1a1c;
+    --field-margin: #0f1f1aa6;
+    --fill: #0f7a4d;
+    --is-on: #128a57;
+    --on-fill: #ffffff;
+    --accent: #075a38;
+    --close-action: #c93f33;
+    --error: #8e2018;
+    --warning: #5e3d00;
+    --success: #075a38;
+    --wallpaper-bg: radial-gradient(120% 90% at 18% 15%, #dffceb 0%, #b5f2d4 45%, #7ad6ae 85%, #55b28b 100%);
+    --stage-bg: #e7eeea;
+    --stage-text: #414a47;
+    --stage-pill: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+
+  body {
+    font-family: var(--font-family);
+    background: var(--stage-bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    gap: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Preview controls outside the Leven OS window */
+  .preview-bar {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    background: var(--stage-pill);
+    border: 1px solid var(--margin);
+    font-size: 13px;
+    color: var(--stage-text);
+  }
+  .preview-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .preview-label {
+    color: var(--text2);
+    font-weight: 500;
+    margin-right: 4px;
+  }
+  .segmented {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--radius);
+    background: var(--lowered);
+    gap: 2px;
+  }
+  .segmented button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text2);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius);
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background var(--dur-instant);
+  }
+  .segmented button:hover { background: var(--hover); color: var(--text); }
+  .segmented button[aria-pressed="true"] {
+    background: var(--is-active);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* Wallpaper stage */
+  .stage {
+    width: 100%;
+    max-width: 1120px;
+    min-height: 680px;
+    border-radius: var(--radius);
+    background: var(--wallpaper-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow: auto;
+  }
+
+  /* Simulated Leven OS AppWindow */
+  .window {
+    width: 1040px;
+    height: 640px;
+    border-radius: var(--radius);
+    border: 1px solid var(--margin);
+    box-shadow: var(--shadow-3);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    backdrop-filter: blur(28px) saturate(1.7);
+    -webkit-backdrop-filter: blur(28px) saturate(1.7);
+    transition: width var(--dur-medium), height var(--dur-medium);
+    font-size: var(--font-text);
+    line-height: var(--lh-text);
+  }
+
+  /* Viewport presets */
+  :root[data-viewport="large"] { --scale: 1; }
+  :root[data-viewport="small"] { --scale: 1; }
+  :root[data-viewport="scaled"] { --scale: 1.5; }
+
+  :root[data-viewport="large"] .window { width: 1040px; height: 640px; }
+  :root[data-viewport="small"] .window { width: 640px; height: 440px; }
+  :root[data-viewport="scaled"] .window { width: 880px; height: 580px; }
+
+  /* Window Decoration (42px, Hide · Maximize · Close) */
+  .titlebar {
+    height: var(--size-titlebar);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    position: relative;
+    background: var(--top-surface);
+    user-select: none;
+  }
+  .titlebar-sidebar-cap {
+    width: var(--size-sidebar);
+    height: 100%;
+    background: var(--sidebar-surface);
+    flex-shrink: 0;
+  }
+  :root[data-viewport="small"] .titlebar-sidebar-cap,
+  :root[data-viewport="small"] .sidebar {
+    width: 52px;
+  }
+  .titlebar-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    pointer-events: none;
+  }
+  .titlebar-controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 12px;
+  }
+  .win-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: var(--button);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background var(--dur-instant);
+  }
+  .win-btn:hover { background: var(--is-active); }
+  .win-btn.close:hover { background: var(--close-action); color: #ffffff; }
+
+  /* Main window body: Sidebar + Right column */
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  /* Left Sidebar (SidebarEntry) */
+  .sidebar {
+    width: var(--size-sidebar);
+    flex-shrink: 0;
+    background: var(--sidebar-surface);
+    padding: 4px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sidebar-entry {
+    height: var(--size-sidebar-entry);
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font: inherit;
+    font-size: var(--font-text);
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--dur-instant), color var(--dur-instant);
+  }
+  .sidebar-entry:hover { background: var(--hover); color: var(--text); }
+  .sidebar-entry[aria-current="page"] {
+    background: var(--is-active);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .sidebar-entry svg { width: 20px; height: 20px; flex-shrink: 0; }
+  :root[data-viewport="small"] .sidebar-entry {
+    justify-content: center;
+    padding: 0;
+  }
+  :root[data-viewport="small"] .sidebar-entry span { display: none; }
+
+  /* Right content area */
+  .main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    background: var(--top-surface);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ToolbarRow (48px, bar surface) */
+  .toolbar {
+    min-height: var(--size-toolbar);
+    background: var(--bar);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px 6px 16px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .toolbar-heading {
+    font-size: var(--font-heading);
+    line-height: var(--lh-heading);
+    font-weight: 500;
+    color: var(--text);
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Field (lowered -> activeField, no border) */
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    width: 16px;
+    height: 16px;
+    color: var(--text2);
+    pointer-events: none;
+  }
+  .field {
+    height: var(--size-control);
+    width: 210px;
+    padding: 0 12px 0 32px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--lowered);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--font-text);
+    transition: background var(--dur-instant);
+  }
+  :root[data-viewport="small"] .field { width: 148px; }
+  :root[data-viewport="scaled"] .field { width: 196px; }
+  .field::placeholder { color: var(--text2); }
+  .field:focus { background: var(--active-field); outline: none; }
+
+  /* PushButton */
+  .btn {
+    height: var(--size-control);
+    padding: 0 16px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--is-active);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--font-text);
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: background var(--dur-instant), opacity var(--dur-instant);
+  }
+  .btn:hover:not(:disabled) { background: var(--button); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: var(--fill); color: var(--on-fill); }
+  .btn.primary:hover:not(:disabled) { background: var(--is-on); }
+  .btn.destructive { background: var(--close-action); color: #ffffff; }
+  .btn.quiet { background: transparent; color: var(--text2); padding: 0 12px; }
+  .btn.quiet:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+
+  /* Focus ring (tokens.json: focus 2px accent, offset 2px) */
+  :is(button, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Page container */
+  .page {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .page[hidden] { display: none; }
+
+  /* StatusCard (from design/components/StatusCard.qml) */
+  .status-card-wrap {
+    padding: 12px 16px;
+    flex-shrink: 0;
+  }
+  .status-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .status-card-glyph {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+  .status-card.warn .status-card-glyph { color: var(--warning); }
+  .status-card-texts { flex: 1; min-width: 0; }
+  .status-card-headline {
+    font-size: var(--font-text);
+    font-weight: 500;
+    color: var(--text);
+  }
+  .status-card-desc {
+    font-size: var(--font-small);
+    line-height: var(--lh-small);
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  /* Table header (Bar / pruh) */
+  .table-head {
+    min-height: calc(36px * var(--scale));
+    background: var(--bar);
+    display: grid;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .apps-grid {
+    grid-template-columns: minmax(0, 1fr) calc(84px * var(--scale)) calc(96px * var(--scale));
+  }
+  .proc-grid {
+    grid-template-columns: minmax(0, 1.3fr) calc(62px * var(--scale)) calc(84px * var(--scale)) calc(80px * var(--scale)) calc(88px * var(--scale)) minmax(0, 1.1fr);
+  }
+  :root[data-viewport="small"] .proc-grid,
+  :root[data-viewport="scaled"] .proc-grid {
+    grid-template-columns: minmax(0, 1fr) calc(80px * var(--scale)) calc(88px * var(--scale));
+  }
+  :root[data-viewport="small"] .col-extra,
+  :root[data-viewport="scaled"] .col-extra {
+    display: none;
+  }
+
+  .col-head {
+    background: transparent;
+    border: none;
+    color: var(--text2);
+    font: inherit;
+    font-size: var(--font-small);
+    font-weight: 400;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 4px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .col-head:hover { background: var(--hover); color: var(--text); }
+  .col-head.active { color: var(--text); font-weight: 500; }
+  .col-head.right { justify-content: flex-end; width: 100%; }
+
+  /* Scrollable list */
+  .list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 8px;
+  }
+  .row {
+    min-height: var(--size-row);
+    display: grid;
+    align-items: center;
+    padding: 6px 16px;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: background var(--dur-instant);
+  }
+  .row:hover { background: var(--hover); }
+  .row.selected { background: var(--chosen); }
+  :root[data-theme="dark"] .row.selected { color: var(--on-fill); }
+  :root[data-theme="dark"] .row.selected .muted { color: #ffffffcc; }
+  .row.system-row {
+    border-top: 1px solid var(--line);
+    margin-top: 4px;
+  }
+
+  .name-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .app-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius);
+    background: var(--card);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--text);
+  }
+  .name-stack {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+  .row-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 400;
+  }
+  .row.selected .row-name { font-weight: 500; }
+  .muted {
+    font-size: var(--font-small);
+    line-height: var(--lh-small);
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .num.high { color: var(--warning); font-weight: 500; }
+  .row.selected .num.high { color: inherit; }
+
+  /* Tree chevron */
+  .tree-toggle {
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .tree-toggle:hover { background: var(--hover); color: var(--text); }
+
+  /* App Details Drawer (inline progressive disclosure using Group + DetailRow) */
+  .detail-sheet {
+    background: var(--bar);
+    border-top: 1px solid var(--line);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .detail-sheet[hidden] { display: none; }
+  .detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .detail-title {
+    font-size: var(--font-text);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px 16px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+  }
+  .detail-item-label {
+    font-size: var(--font-small);
+    color: var(--text2);
+  }
+  .detail-item-value {
+    font-size: var(--font-text);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  /* Filter pill in Processes view */
+  .filter-strip {
+    background: var(--card);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--font-small);
+    flex-shrink: 0;
+  }
+  .filter-strip[hidden] { display: none; }
+
+  /* Performance view: selectable resource tiles + 1 focused large graph */
+  .perf-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .tile-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  :root[data-viewport="small"] .tile-row,
+  :root[data-viewport="scaled"] .tile-row {
+    grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+  }
+  .res-tile {
+    background: var(--card);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: calc(48px * var(--scale));
+    min-width: 0;
+    transition: background var(--dur-instant);
+  }
+  .res-tile:hover { background: var(--hover); }
+  .res-tile[aria-pressed="true"] {
+    background: var(--is-active);
+    border-color: var(--margin);
+  }
+  .res-tile-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--text2);
+    display: grid;
+    place-items: center;
+  }
+  .res-tile[aria-pressed="true"] .res-tile-icon { color: var(--accent); }
+  .res-tile.warn .res-tile-icon { color: var(--warning); }
+  .res-tile-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .res-tile-top {
+    font-size: var(--font-small);
+    line-height: var(--lh-small);
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .res-tile-val {
+    font-size: var(--font-text);
+    line-height: var(--lh-text);
+    font-weight: 500;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .res-tile-val.warn { color: var(--warning); }
+  .res-tile-status {
+    font-size: var(--font-small);
+    font-weight: 400;
+    color: var(--text2);
+    margin-left: 4px;
+  }
+
+  .graph-panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .graph-bar {
+    min-height: 44px;
+    background: var(--bar);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .graph-title { font-weight: 500; }
+  .graph-value {
+    font-size: var(--font-heading);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .graph-value.warn { color: var(--warning); }
+  .graph-canvas {
+    padding: 12px 16px 8px;
+  }
+  .graph-svg {
+    width: 100%;
+    height: 150px;
+    display: block;
+  }
+  :root[data-viewport="small"] .graph-svg { height: 112px; }
+  .graph-caption {
+    padding: 0 16px 12px;
+    font-size: var(--font-small);
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Per-core bars (hidden by default, behind toggle) */
+  .cores-wrap {
+    padding: 0 16px 16px;
+  }
+  .cores-wrap[hidden] { display: none; }
+  .cores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+    gap: 8px;
+  }
+  .core-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .core-bar {
+    height: 44px;
+    background: var(--is-active);
+    border-radius: 4px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .core-fill {
+    width: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+  }
+  .core-fill.warn { background: var(--warning); }
+  .core-label {
+    font-size: var(--font-small);
+    line-height: var(--lh-small);
+    color: var(--text2);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Group + DetailRow */
+  .group {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .detail-row {
+    min-height: calc(40px * var(--scale));
+    padding: 8px 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+  }
+  .detail-row:first-child { border-top: none; }
+  .detail-row-label { color: var(--text2); font-size: var(--font-text); }
+  .detail-row-val { color: var(--text); font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* StatusLine (32px, bar, NEVER buttons) */
+  .status-line {
+    min-height: var(--size-status);
+    background: var(--bar);
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: var(--font-small);
+    line-height: var(--lh-small);
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+  .status-left {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-right {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  :root[data-viewport="small"] .status-right { display: none; }
+
+  /* Empty state */
+  .empty-state {
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  /* Native Dialog (Design/Dialog.qml) */
+  dialog.leven-dialog {
+    margin: auto;
+    border: 1px solid var(--margin);
+    border-radius: var(--radius);
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: var(--shadow-3);
+    padding: 24px;
+    width: min(420px, calc(100% - 32px));
+    font-family: var(--font-family);
+  }
+  dialog.leven-dialog::backdrop {
+    background: rgba(0, 16, 14, 0.45);
+  }
+  .dialog-title {
+    font-size: var(--font-heading);
+    line-height: var(--lh-heading);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .dialog-text {
+    font-size: var(--font-text);
+    line-height: var(--lh-text);
+    color: var(--text2);
+    margin-bottom: 24px;
+  }
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .legend {
+    width: 100%;
+    max-width: 1120px;
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  :root[data-shot="1"] .preview-bar,
+  :root[data-shot="1"] .legend { display: none !important; }
+  :root[data-shot="1"] body { padding: 0; }
+  :root[data-shot="1"] .stage { max-width: none; min-height: 100vh; border-radius: 0; padding: 32px; }
+</style>
+</head>
+<body>
+
+<div class="preview-bar" role="region" aria-label="Přepínače náhledu">
+  <div class="preview-group">
+    <span class="preview-label">Obrazovka:</span>
+    <div class="segmented" role="group" aria-label="Velikost obrazovky">
+      <button type="button" data-set-viewport="large" aria-pressed="true">Velká (1040×640)</button>
+      <button type="button" data-set-viewport="small" aria-pressed="false">Malá (640×440)</button>
+      <button type="button" data-set-viewport="scaled" aria-pressed="false">Zvětšená (150 % písmo)</button>
+    </div>
+  </div>
+  <div class="preview-group">
+    <span class="preview-label">Motiv:</span>
+    <div class="segmented" role="group" aria-label="Barevný motiv">
+      <button type="button" data-set-theme="dark" aria-pressed="true">Tmavý</button>
+      <button type="button" data-set-theme="light" aria-pressed="false">Světlý</button>
+    </div>
+  </div>
+  <div class="preview-group">
+    <span class="preview-label">Situace:</span>
+    <div class="segmented" role="group" aria-label="Ukázková situace">
+      <button type="button" data-set-scenario="calm" aria-pressed="true">Klidný provoz</button>
+      <button type="button" data-set-scenario="busy" aria-pressed="false">Zamrzlý Firefox</button>
+    </div>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="window" id="appWindow" role="application" aria-label="Správce úloh">
+    <!-- Window decoration (42px) -->
+    <div class="titlebar">
+      <div class="titlebar-sidebar-cap"></div>
+      <div class="titlebar-title">Správce úloh</div>
+      <div class="titlebar-controls" aria-hidden="true">
+        <button class="win-btn" tabindex="-1" title="Skrýt">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="win-btn" tabindex="-1" title="Zvětšit">
+          <svg width="10" height="10" viewBox="0 0 10 10"><rect x="2" y="2" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
+        <button class="win-btn close" tabindex="-1" title="Zavřít">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="body">
+      <!-- Sidebar -->
+      <nav class="sidebar" aria-label="Oddíly">
+        <button class="sidebar-entry" data-page="apps" aria-current="page" title="Aplikace (Ctrl+1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Aplikace</span>
+        </button>
+        <button class="sidebar-entry" data-page="perf" title="Výkon (Ctrl+2)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 16l4-5 4 3 5-7 5 4"/><path d="M3 20h18"/>
+          </svg>
+          <span>Výkon</span>
+        </button>
+        <button class="sidebar-entry" data-page="procs" title="Procesy (Ctrl+3)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+          </svg>
+          <span>Procesy</span>
+        </button>
+      </nav>
+
+      <!-- Main column -->
+      <div class="main">
+        <!-- ToolbarRow -->
+        <header class="toolbar">
+          <h1 class="toolbar-heading" id="pageHeading">Aplikace</h1>
+          <div class="toolbar-actions">
+            <div class="search-wrap" id="searchWrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+              </svg>
+              <input class="field" id="searchInput" type="search" placeholder="Hledat" aria-label="Hledat">
+            </div>
+
+            <div class="segmented" id="treeSwitch" hidden role="group" aria-label="Zobrazení procesů">
+              <button type="button" data-tree="false" aria-pressed="true">Seznam</button>
+              <button type="button" data-tree="true" aria-pressed="false">Strom</button>
+            </div>
+
+            <button class="btn" id="detailsBtn" type="button" disabled>Podrobnosti</button>
+            <button class="btn" id="endBtn" type="button" disabled>Ukončit</button>
+          </div>
+        </header>
+
+        <!-- PAGE 1: Applications (Default, minimal) -->
+        <section class="page" id="pageApps" aria-label="Aplikace">
+          <div class="status-card-wrap">
+            <div class="status-card" id="statusCard">
+              <svg class="status-card-glyph" id="statusGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>
+              </svg>
+              <div class="status-card-texts">
+                <div class="status-card-headline" id="statusHeadline">Všechno běží plynule</div>
+                <div class="status-card-desc" id="statusDesc">Počítač teď nic nebrzdí.</div>
+              </div>
+              <button class="btn" id="showCulpritBtn" type="button" hidden>Ukázat</button>
+            </div>
+          </div>
+
+          <div class="table-head apps-grid" role="row">
+            <button class="col-head" data-sort="name" type="button">Název</button>
+            <button class="col-head right active" data-sort="cpu" type="button">Procesor ↓</button>
+            <button class="col-head right" data-sort="mem" type="button">Paměť</button>
+          </div>
+
+          <div class="list" id="appsList" role="listbox" aria-label="Spuštěné aplikace"></div>
+
+          <!-- Inline details panel (shown only after click on Podrobnosti / double-click) -->
+          <div class="detail-sheet" id="appDetail" hidden>
+            <div class="detail-header">
+              <div class="detail-title" id="detailTitle">Firefox</div>
+              <button class="btn quiet" id="closeDetailBtn" type="button">Zavřít</button>
+            </div>
+            <div class="detail-grid">
+              <div>
+                <div class="detail-item-label">Stav</div>
+                <div class="detail-item-value" id="detailState">Běží</div>
+              </div>
+              <div>
+                <div class="detail-item-label">Procesy</div>
+                <div class="detail-item-value" id="detailCount">12 procesů</div>
+              </div>
+              <div>
+                <div class="detail-item-label">Disk</div>
+                <div class="detail-item-value" id="detailDisk">1,4 MB/s</div>
+              </div>
+              <div>
+                <div class="detail-item-label">Paměť</div>
+                <div class="detail-item-value" id="detailMem">1,2 GB</div>
+              </div>
+            </div>
+            <div class="detail-actions">
+              <button class="btn" id="showAppProcsBtn" type="button">Zobrazit procesy aplikace</button>
+              <button class="btn" id="detailEndBtn" type="button">Ukončit aplikaci</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 2: Performance -->
+        <section class="page" id="pagePerf" hidden aria-label="Výkon">
+          <div class="perf-scroll">
+            <div class="tile-row" id="perfTiles" role="group" aria-label="Výběr součásti"></div>
+
+            <div class="graph-panel">
+              <div class="graph-bar">
+                <div class="graph-title" id="perfGraphTitle">Procesor</div>
+                <div class="graph-value" id="perfGraphValue">14 %</div>
+              </div>
+              <div class="graph-canvas">
+                <svg class="graph-svg" id="perfSvg" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true"></svg>
+              </div>
+              <div class="graph-caption">
+                <span id="perfGraphCaption">Poslední minuta · Intel Core i5-1240P · 8 jader</span>
+                <button class="btn quiet" id="coresToggleBtn" type="button">Ukázat jednotlivá jádra</button>
+              </div>
+              <div class="cores-wrap" id="coresWrap" hidden>
+                <div class="cores-grid" id="coresGrid"></div>
+              </div>
+            </div>
+
+            <div class="group" id="perfDetails"></div>
+          </div>
+        </section>
+
+        <!-- PAGE 3: Processes -->
+        <section class="page" id="pageProcs" hidden aria-label="Procesy">
+          <div class="filter-strip" id="procFilterStrip" hidden>
+            <span id="procFilterText">Jen procesy aplikace Firefox</span>
+            <button class="btn quiet" id="clearProcFilterBtn" type="button">Zobrazit vše</button>
+          </div>
+          <div class="table-head proc-grid" role="row">
+            <button class="col-head" data-psort="name" type="button">Název</button>
+            <button class="col-head right col-extra" data-psort="pid" type="button">PID</button>
+            <button class="col-head col-extra" data-psort="user" type="button">Uživatel</button>
+            <button class="col-head right active" data-psort="cpu" type="button">Procesor ↓</button>
+            <button class="col-head right" data-psort="mem" type="button">Paměť</button>
+            <button class="col-head col-extra" data-psort="cmd" type="button">Příkaz</button>
+          </div>
+          <div class="list" id="procsList" role="listbox" aria-label="Procesy"></div>
+        </section>
+
+        <!-- StatusLine (32px, bar, never buttons) -->
+        <footer class="status-line" role="status" aria-live="polite">
+          <div class="status-left" id="statusLeft">5 aplikací</div>
+          <div class="status-right" id="statusRight">Procesor 14 % · Paměť 5,4 GB z 16 GB</div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Safe termination Dialog -->
+    <dialog class="leven-dialog" id="confirmDialog">
+      <div class="dialog-title" id="dialogTitle">Ukončit „Firefox“?</div>
+      <div class="dialog-text" id="dialogText">Aplikace bude požádána o zavření. Nejdřív si v ní uložte rozdělanou práci.</div>
+      <div class="dialog-actions" id="dialogActions"></div>
+    </dialog>
+  </div>
+</div>
+
+<div class="legend">
+  <span>Tipy k vyzkoušení: klikněte na aplikaci → <strong>Podrobnosti</strong> (nebo dvojklik) · přepněte situaci na <strong>Zamrzlý Firefox</strong> a zkuste <strong>Ukončit</strong> · vyberte <strong>Systém a pozadí</strong> nebo systémový proces v <strong>Procesech</strong>.</span>
+  <span>Klávesy: Ctrl+1/2/3 · Ctrl+F · Del · Esc</span>
+</div>
+
+<script>
+const state = {
+  page: "apps",
+  scenario: "calm",
+  search: "",
+  sortBy: "cpu",
+  sortDesc: true,
+  procSortBy: "cpu",
+  procSortDesc: true,
+  tree: false,
+  selectedApp: null,
+  detailOpen: false,
+  selectedProc: null,
+  filterApp: null,
+  collapsedPids: new Set([2]),
+  perfKey: "cpu",
+  showCores: false,
+  statusFlash: "",
+  closedApps: new Set(),
+  closedPids: new Set()
+};
+
+const APP_DATA = {
+  calm: [
+    { id: "firefox", name: "Firefox", cpu: 8.4, mem: 1240, disk: 1.4, count: 11, status: "Běží", icon: "web" },
+    { id: "files", name: "Soubory", cpu: 1.2, mem: 148, disk: 0.2, count: 1, status: "Běží", icon: "folder" },
+    { id: "libreoffice", name: "LibreOffice Writer", cpu: 0.8, mem: 312, disk: 0.0, count: 2, status: "Běží", icon: "doc" },
+    { id: "music", name: "Přehrávač", cpu: 2.1, mem: 186, disk: 0.4, count: 2, status: "Běží", icon: "play" },
+    { id: "tasks", name: "Správce úloh", cpu: 0.9, mem: 92, disk: 0.0, count: 1, status: "Toto okno", ja: true, icon: "graph" },
+    { id: "", name: "Systém a pozadí", cpu: 1.8, mem: 1420, disk: null, count: 146, status: "Součást systému", system: true, icon: "gear" }
+  ],
+  busy: [
+    { id: "firefox", name: "Firefox", cpu: 86.2, mem: 4820, disk: 18.6, count: 16, status: "Neodpovídá", stuck: true, icon: "web" },
+    { id: "files", name: "Soubory", cpu: 1.1, mem: 148, disk: 0.1, count: 1, status: "Běží", icon: "folder" },
+    { id: "libreoffice", name: "LibreOffice Writer", cpu: 0.6, mem: 312, disk: 0.0, count: 2, status: "Běží", icon: "doc" },
+    { id: "music", name: "Přehrávač", cpu: 1.8, mem: 186, disk: 0.3, count: 2, status: "Běží", icon: "play" },
+    { id: "tasks", name: "Správce úloh", cpu: 1.0, mem: 94, disk: 0.0, count: 1, status: "Toto okno", ja: true, icon: "graph" },
+    { id: "", name: "Systém a pozadí", cpu: 2.4, mem: 1440, disk: null, count: 148, status: "Součást systému", system: true, icon: "gear" }
+  ]
+};
+
+const PROC_DATA = [
+  { pid: 1, parent: 0, name: "systemd", user: "root", cpu: 0.2, mem: 18, cmd: "/sbin/init splash", system: true, mine: false, app: "" },
+  { pid: 412, parent: 1, name: "kwin_wayland", user: "jana", cpu: 1.1, mem: 184, cmd: "/usr/bin/kwin_wayland --wayland-fd 7", system: true, mine: true, app: "" },
+  { pid: 458, parent: 412, name: "leven-shell", user: "jana", cpu: 0.5, mem: 126, cmd: "/usr/bin/leven-shell", system: true, mine: true, app: "" },
+  { pid: 502, parent: 1, name: "pipewire", user: "jana", cpu: 0.4, mem: 28, cmd: "/usr/bin/pipewire", system: true, mine: true, app: "" },
+  { pid: 1820, parent: 458, name: "firefox", user: "jana", cpu: 3.2, mem: 420, cmd: "/usr/lib/firefox/firefox", system: false, mine: true, app: "firefox" },
+  { pid: 1904, parent: 1820, name: "Isolated Web Co", user: "jana", cpu: 4.1, mem: 540, cmd: "/usr/lib/firefox/firefox -contentproc -tab 14", system: false, mine: true, app: "firefox" },
+  { pid: 1938, parent: 1820, name: "RDD Process", user: "jana", cpu: 1.1, mem: 280, cmd: "/usr/lib/firefox/firefox -contentproc -rdd", system: false, mine: true, app: "firefox" },
+  { pid: 2210, parent: 458, name: "leven-files", user: "jana", cpu: 1.2, mem: 148, cmd: "/usr/bin/leven-files", system: false, mine: true, app: "files" },
+  { pid: 2401, parent: 458, name: "soffice.bin", user: "jana", cpu: 0.8, mem: 312, cmd: "/usr/lib/libreoffice/program/soffice.bin --writer", system: false, mine: true, app: "libreoffice" },
+  { pid: 2510, parent: 458, name: "leven-player", user: "jana", cpu: 2.1, mem: 186, cmd: "/usr/bin/leven-player", system: false, mine: true, app: "music" },
+  { pid: 2890, parent: 458, name: "leven-tasks", user: "jana", cpu: 0.9, mem: 92, cmd: "/usr/bin/leven-tasks", system: false, mine: true, ja: true, app: "tasks" }
+];
+
+const PERF_DATA = {
+  calm: {
+    cpu: {
+      title: "Procesor", value: "14 %", status: "V klidu", warn: false,
+      caption: "Poslední minuta",
+      series: [12,15,14,18,16,13,12,15,19,17,14,13,12,14,16,15,13,14,15,14],
+      cores: [18,12,24,9,15,11,14,10],
+      details: [
+        ["Model", "Intel Core i5-1240P"],
+        ["Aktuální frekvence", "2,4 GHz"],
+        ["Počet jader", "8"],
+        ["Stav", "Procesor stíhá bez čekání"]
+      ]
+    },
+    mem: {
+      title: "Paměť", value: "34 %", status: "Stačí", warn: false,
+      caption: "Využito 5,4 GB z 16 GB · bez odkládání na disk",
+      series: [32,32,33,33,33,34,34,33,34,34,34,34,35,34,34,34,34,34,34,34],
+      details: [
+        ["Využito aplikacemi a systémem", "5,4 GB z 16 GB"],
+        ["Volná a okamžitě dostupná", "10,6 GB"],
+        ["Odloženo na disk (swap)", "0 MB ze 4 GB"],
+        ["Tlak na paměť", "Nízký — počítač má dost místa"]
+      ]
+    },
+    disk: {
+      title: "Disk", value: "2,1 MB/s", status: "V klidu", warn: false,
+      caption: "Čtení 1,6 MB/s · zápis 0,5 MB/s · vytížení 3 %",
+      series: [4,2,6,3,1,2,8,3,2,1,2,4,3,2,1,3,2,2,1,2],
+      details: [
+        ["Zařízení", "NVMe SSD (nvme0n1)"],
+        ["Čtení", "1,6 MB/s"],
+        ["Zápis", "0,5 MB/s"],
+        ["Vytížení disku", "3 % času"]
+      ]
+    },
+    net: {
+      title: "Síť", value: "1,8 MB/s", status: "Připojeno", warn: false,
+      caption: "Stahování 1,8 MB/s (plná čára) · odesílání 120 kB/s (čárkovaně)",
+      series: [12,24,18,30,28,22,16,20,34,26,18,22,25,20,18,21,24,19,17,18],
+      series2: [3,4,3,5,4,3,2,4,6,4,3,3,4,3,2,3,4,3,3,3],
+      details: [
+        ["Připojení", "Wi-Fi (wlp0s20f3)"],
+        ["Stahování", "1,8 MB/s"],
+        ["Odesílání", "120 kB/s"]
+      ]
+    },
+    gpu: {
+      title: "Grafika", value: "6 %", status: "V klidu", warn: false,
+      caption: "Grafická paměť 420 MB ze 4 GB",
+      series: [5,6,5,7,6,5,5,6,8,7,6,5,6,7,6,5,6,6,5,6],
+      details: [
+        ["Využití grafiky", "6 %"],
+        ["Grafická paměť", "420 MB ze 4 GB"]
+      ]
+    }
+  },
+  busy: {
+    cpu: {
+      title: "Procesor", value: "93 %", status: "Vytížený", warn: true,
+      caption: "Poslední minuta · Intel Core i5-1240P · 4,1 GHz · 8 jader",
+      series: [24,38,62,84,91,95,92,94,96,93,95,92,94,91,95,96,94,92,93,93],
+      cores: [98,95,92,90,94,88,96,91],
+      details: [
+        ["Model", "Intel Core i5-1240P"],
+        ["Aktuální frekvence", "4,1 GHz"],
+        ["Počet jader", "8"],
+        ["Stav", "Procesor je plně vytížený — nejvíc zabírá Firefox"]
+      ]
+    },
+    mem: {
+      title: "Paměť", value: "84 %", status: "Dochází", warn: true,
+      caption: "Využito 13,4 GB z 16 GB · odloženo na disk 1,1 GB ze 4 GB",
+      series: [48,54,60,66,71,75,78,80,82,83,83,84,84,84,85,84,84,84,84,84],
+      details: [
+        ["Využito aplikacemi a systémem", "13,4 GB z 16 GB"],
+        ["Volná a okamžitě dostupná", "2,6 GB"],
+        ["Odloženo na disk (swap)", "1,1 GB ze 4 GB"],
+        ["Tlak na paměť", "Zvýšený — zavřete aplikace, které nepotřebujete"]
+      ]
+    },
+    disk: {
+      title: "Disk", value: "21,4 MB/s", status: "Pracuje", warn: false,
+      caption: "Čtení 14,2 MB/s · zápis 7,2 MB/s · vytížení 24 %",
+      series: [8,12,24,30,18,22,28,25,20,18,24,26,22,19,21,25,23,20,22,21],
+      details: [
+        ["Zařízení", "NVMe SSD (nvme0n1)"],
+        ["Čtení", "14,2 MB/s"],
+        ["Zápis", "7,2 MB/s"],
+        ["Vytížení disku", "24 % času"]
+      ]
+    },
+    net: {
+      title: "Síť", value: "420 kB/s", status: "Připojeno", warn: false,
+      caption: "Stahování 420 kB/s (plná čára) · odesílání 48 kB/s (čárkovaně)",
+      series: [14,12,10,9,11,8,7,9,10,8,9,7,8,9,8,7,8,9,8,8],
+      series2: [2,2,1,2,2,1,1,2,2,1,2,1,1,2,1,1,2,1,1,1],
+      details: [
+        ["Připojení", "Wi-Fi (wlp0s20f3)"],
+        ["Stahování", "420 kB/s"],
+        ["Odesílání", "48 kB/s"]
+      ]
+    },
+    gpu: {
+      title: "Grafika", value: "28 %", status: "Pracuje", warn: false,
+      caption: "Grafická paměť 1,1 GB ze 4 GB",
+      series: [12,18,22,26,30,28,27,29,31,28,26,27,29,28,30,27,28,29,27,28],
+      details: [
+        ["Využití grafiky", "28 %"],
+        ["Grafická paměť", "1,1 GB ze 4 GB"]
+      ]
+    }
+  }
+};
+
+function iconSvg(kind) {
+  const paths = {
+    web: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    play: '<polygon points="7 5 19 12 7 19 7 5"/>',
+    graph: '<path d="M3 16l4-5 4 3 5-7 5 4"/><path d="M3 20h18"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+  };
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths[kind] || paths.doc}</svg>`;
+}
+
+function fmtPct(v) { return v.toFixed(1).replace(".", ",") + " %"; }
+function fmtMem(mb) { return mb >= 1024 ? (mb / 1024).toFixed(1).replace(".", ",") + " GB" : Math.round(mb) + " MB"; }
+function fmtDisk(mb) { return mb === null ? "—" : mb.toFixed(1).replace(".", ",") + " MB/s"; }
+
+function getApps() {
+  const q = state.search.trim().toLowerCase();
+  const base = APP_DATA[state.scenario].filter(a => !state.closedApps.has(a.id));
+  const filtered = base.filter(a => !q || (!a.system && a.name.toLowerCase().includes(q)));
+  filtered.sort((a, b) => {
+    if (!!a.system !== !!b.system) return a.system ? 1 : -1;
+    const dir = state.sortDesc ? -1 : 1;
+    if (state.sortBy === "name") return a.name.localeCompare(b.name, "cs") * dir;
+    return (a[state.sortBy] - b[state.sortBy]) * dir;
+  });
+  return filtered;
+}
+
+function getProcs() {
+  const q = state.search.trim().toLowerCase();
+  const busyBoost = state.scenario === "busy";
+  let list = PROC_DATA
+    .filter(p => !state.closedPids.has(p.pid) && (!p.app || !state.closedApps.has(p.app)))
+    .map(p => {
+      if (busyBoost && p.pid === 1904) return { ...p, cpu: 78.4, mem: 3620 };
+      if (busyBoost && p.pid === 1820) return { ...p, cpu: 6.8, mem: 920 };
+      return p;
+    });
+  if (state.filterApp) list = list.filter(p => p.app === state.filterApp);
+  if (q) {
+    list = list.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      String(p.pid) === q ||
+      p.user.toLowerCase().includes(q) ||
+      p.cmd.toLowerCase().includes(q)
+    );
+  }
+  const sortFn = (a, b) => {
+    const dir = state.procSortDesc ? -1 : 1;
+    if (state.procSortBy === "name") return a.name.localeCompare(b.name, "cs") * dir;
+    if (state.procSortBy === "user") return a.user.localeCompare(b.user, "cs") * dir;
+    if (state.procSortBy === "cmd") return a.cmd.localeCompare(b.cmd, "cs") * dir;
+    return (a[state.procSortBy] - b[state.procSortBy]) * dir;
+  };
+  if (!state.tree || q || state.filterApp) {
+    return list.sort(sortFn).map(p => ({ ...p, level: 0, hasKids: false }));
+  }
+  const byParent = new Map();
+  const byPid = new Map(list.map(p => [p.pid, p]));
+  const roots = [];
+  for (const p of list) {
+    if (byPid.has(p.parent)) {
+      if (!byParent.has(p.parent)) byParent.set(p.parent, []);
+      byParent.get(p.parent).push(p);
+    } else {
+      roots.push(p);
+    }
+  }
+  roots.sort(sortFn);
+  for (const kids of byParent.values()) kids.sort(sortFn);
+  const out = [];
+  function walk(node, level) {
+    const kids = byParent.get(node.pid) || [];
+    const collapsed = kids.length > 0 && state.collapsedPids.has(node.pid);
+    out.push({ ...node, level, hasKids: kids.length > 0, collapsed });
+    if (!collapsed) kids.forEach(k => walk(k, level + 1));
+  }
+  roots.forEach(r => walk(r, 0));
+  return out;
+}
+
+function canEndSelected() {
+  if (state.page === "apps") {
+    const a = getApps().find(x => x.id === state.selectedApp);
+    return !!(a && !a.system && !a.ja);
+  }
+  if (state.page === "procs") {
+    const p = getProcs().find(x => x.pid === state.selectedProc);
+    return !!(p && !p.system && !p.ja && p.mine);
+  }
+  return false;
+}
+
+function render() {
+  const headings = { apps: "Aplikace", perf: "Výkon", procs: "Procesy" };
+  document.getElementById("pageHeading").textContent = headings[state.page];
+  document.querySelectorAll(".sidebar-entry").forEach(btn => {
+    btn.setAttribute("aria-current", btn.dataset.page === state.page ? "page" : "false");
+  });
+
+  document.getElementById("pageApps").hidden = state.page !== "apps";
+  document.getElementById("pagePerf").hidden = state.page !== "perf";
+  document.getElementById("pageProcs").hidden = state.page !== "procs";
+
+  document.getElementById("searchWrap").hidden = state.page === "perf";
+  document.getElementById("treeSwitch").hidden = state.page !== "procs";
+  document.getElementById("detailsBtn").hidden = state.page !== "apps";
+  document.getElementById("endBtn").hidden = state.page === "perf";
+
+  const selectedAppObj = getApps().find(a => a.id === state.selectedApp);
+  document.getElementById("detailsBtn").disabled = !selectedAppObj || selectedAppObj.system;
+  document.getElementById("endBtn").disabled = !canEndSelected();
+
+  if (state.page === "apps") renderApps();
+  if (state.page === "perf") renderPerf();
+  if (state.page === "procs") renderProcs();
+  renderStatus();
+}
+
+function renderApps() {
+  const apps = getApps();
+  const isBusy = state.scenario === "busy" && !state.closedApps.has("firefox");
+  const cardWrap = document.querySelector(".status-card-wrap");
+  const card = document.getElementById("statusCard");
+  const glyph = document.getElementById("statusGlyph");
+  const headline = document.getElementById("statusHeadline");
+  const desc = document.getElementById("statusDesc");
+  const culpritBtn = document.getElementById("showCulpritBtn");
+
+  cardWrap.hidden = !isBusy;
+  card.classList.toggle("warn", isBusy);
+  if (isBusy) {
+    glyph.innerHTML = '<path d="M12 4L3 20h18L12 4z"/><path d="M12 10v4M12 17h.01"/>';
+    headline.textContent = "„Firefox“ silně vytěžuje procesor";
+    desc.textContent = "Aplikace neodpovídá. Její ukončení počítač zrychlí.";
+    culpritBtn.hidden = false;
+  }
+
+  // Sort headers
+  document.querySelectorAll("[data-sort]").forEach(btn => {
+    const key = btn.dataset.sort;
+    const labels = { name: "Název", cpu: "Procesor", mem: "Paměť" };
+    const active = state.sortBy === key;
+    btn.classList.toggle("active", active);
+    btn.textContent = labels[key] + (active ? (state.sortDesc ? " ↓" : " ↑") : "");
+  });
+
+  const list = document.getElementById("appsList");
+  if (!apps.length) {
+    list.innerHTML = `<div class="empty-state"><div>Hledání „${escapeHtml(state.search)}“ nic neodpovídá.</div><button class="btn" type="button" id="emptyClearBtn">Zrušit hledání</button></div>`;
+    document.getElementById("emptyClearBtn").onclick = () => { state.search = ""; document.getElementById("searchInput").value = ""; render(); };
+    document.getElementById("appDetail").hidden = true;
+    return;
+  }
+
+  list.innerHTML = apps.map(a => {
+    const sel = state.selectedApp === a.id;
+    const note = a.ja ? "toto okno" : a.stuck ? "neodpovídá" : (!a.system && a.count > 1 ? `${a.count} procesů` : "");
+    return `
+      <div class="row apps-grid ${sel ? "selected" : ""} ${a.system ? "system-row" : ""}" role="option" aria-selected="${sel}" tabindex="0" data-app-id="${a.id}">
+        <div class="name-cell">
+          <div class="app-icon">${iconSvg(a.icon)}</div>
+          <div class="name-stack">
+            <span class="row-name">${escapeHtml(a.name)}</span>
+            ${note ? `<span class="muted">${escapeHtml(note)}</span>` : ""}
+          </div>
+        </div>
+        <div class="num ${a.cpu > 50 ? "high" : ""}">${fmtPct(a.cpu)}</div>
+        <div class="num">${fmtMem(a.mem)}</div>
+      </div>`;
+  }).join("");
+
+  list.querySelectorAll(".row").forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.appId;
+      state.selectedApp = id;
+      if (id === "") state.detailOpen = false;
+      render();
+    };
+    el.ondblclick = () => {
+      const id = el.dataset.appId;
+      if (id !== "") { state.selectedApp = id; state.detailOpen = true; render(); }
+    };
+  });
+
+  const selApp = apps.find(a => a.id === state.selectedApp);
+  const detail = document.getElementById("appDetail");
+  if (state.detailOpen && selApp && !selApp.system) {
+    detail.hidden = false;
+    document.getElementById("detailTitle").textContent = selApp.name;
+    document.getElementById("detailState").textContent = selApp.status;
+    document.getElementById("detailCount").textContent = selApp.count === 1 ? "1 proces" : `${selApp.count} procesů`;
+    document.getElementById("detailDisk").textContent = fmtDisk(selApp.disk);
+    document.getElementById("detailMem").textContent = fmtMem(selApp.mem);
+    document.getElementById("detailEndBtn").disabled = !!selApp.ja;
+  } else {
+    detail.hidden = true;
+  }
+}
+
+function perfIconSvg(key) {
+  const paths = {
+    cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/>',
+    mem: '<rect x="3.5" y="7" width="17" height="10" rx="1.5"/><path d="M7.5 10.5v3M12 10.5v3M16.5 10.5v3M7 17v2.5M12 17v2.5M17 17v2.5"/>',
+    disk: '<path d="M5 13.5h14a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18v-3A1.5 1.5 0 0 1 5 13.5M4 14l2.5-9h11L20 14M17 16.5v.01"/>',
+    net: '<path d="M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0M3.5 12h17M12 3.5c2.5 2.5 3.7 5.3 3.7 8.5s-1.2 6-3.7 8.5c-2.5-2.5-3.7-5.3-3.7-8.5s1.2-6 3.7-8.5z"/>',
+    gpu: '<path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5M12 16.5V20M8.5 20h7"/>'
+  };
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths[key] || paths.cpu}</svg>`;
+}
+
+function renderPerf() {
+  const perfSet = PERF_DATA[state.scenario === "busy" && !state.closedApps.has("firefox") ? "busy" : "calm"];
+  const keys = ["cpu", "mem", "disk", "net", "gpu"];
+  const tiles = document.getElementById("perfTiles");
+  tiles.innerHTML = keys.map(k => {
+    const d = perfSet[k];
+    return `
+      <button type="button" class="res-tile ${d.warn ? "warn" : ""}" data-perf="${k}" aria-pressed="${state.perfKey === k}" title="${d.title} — ${d.status}">
+        <span class="res-tile-icon" aria-hidden="true">${perfIconSvg(k)}</span>
+        <span class="res-tile-body">
+          <span class="res-tile-top">${d.title}</span>
+          <span class="res-tile-val ${d.warn ? "warn" : ""}">${d.value}<span class="res-tile-status">· ${d.status}</span></span>
+        </span>
+      </button>`;
+  }).join("");
+  tiles.querySelectorAll(".res-tile").forEach(b => {
+    b.onclick = () => { state.perfKey = b.dataset.perf; renderPerf(); };
+  });
+
+  const cur = perfSet[state.perfKey];
+  document.getElementById("perfGraphTitle").textContent = cur.title;
+  const valEl = document.getElementById("perfGraphValue");
+  valEl.textContent = cur.value;
+  valEl.classList.toggle("warn", !!cur.warn);
+  document.getElementById("perfGraphCaption").textContent = cur.caption;
+
+  const coresBtn = document.getElementById("coresToggleBtn");
+  const coresWrap = document.getElementById("coresWrap");
+  if (state.perfKey === "cpu") {
+    coresBtn.hidden = false;
+    coresBtn.textContent = state.showCores ? "Skrýt jednotlivá jádra" : "Ukázat jednotlivá jádra";
+    coresWrap.hidden = !state.showCores;
+    document.getElementById("coresGrid").innerHTML = cur.cores.map((v, i) =>
+      `<div class="core-item"><div class="core-bar" title="Jádro ${i + 1}: ${v} %"><div class="core-fill ${v > 80 ? "warn" : ""}" style="height:${v}%"></div></div><div class="core-label">${v} %</div></div>`
+    ).join("");
+  } else {
+    coresBtn.hidden = true;
+    coresWrap.hidden = true;
+  }
+
+  // Render SVG graph (same visual language as tasks/qml/Graph.qml)
+  const svg = document.getElementById("perfSvg");
+  const w = 600, h = 150;
+  const maxVal = state.perfKey === "disk" || state.perfKey === "net" ? Math.max(40, ...cur.series) : 100;
+  const pts = cur.series.map((v, i) => [Math.round(i * (w / (cur.series.length - 1))), Math.round(h - 4 - (v / maxVal) * (h - 12))]);
+  const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ");
+  const areaPath = `${linePath} L${w},${h} L0,${h} Z`;
+
+  let line2 = "";
+  if (cur.series2) {
+    const pts2 = cur.series2.map((v, i) => [Math.round(i * (w / (cur.series2.length - 1))), Math.round(h - 4 - (v / maxVal) * (h - 12))]);
+    const p2 = pts2.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ");
+    line2 = `<path d="${p2}" fill="none" stroke="var(--text2)" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  }
+
+  const gridV = [1,2,3,4,5].map(i => `<line x1="${i*100}" y1="0" x2="${i*100}" y2="${h}" stroke="var(--line)" stroke-width="1"/>`).join("");
+  const gridH = [1,2,3].map(i => `<line x1="0" y1="${i*37.5}" x2="${w}" y2="${i*37.5}" stroke="var(--line)" stroke-width="1"/>`).join("");
+  const strokeColor = cur.warn ? "var(--warning)" : "var(--accent)";
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.34"/>
+        <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${gridV}${gridH}
+    <path d="${areaPath}" fill="url(#gFill)"/>
+    <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linejoin="round"/>
+    ${line2}`;
+
+  document.getElementById("perfDetails").innerHTML = cur.details.map(([k, v]) => `
+    <div class="detail-row">
+      <div class="detail-row-label">${escapeHtml(k)}</div>
+      <div class="detail-row-val">${escapeHtml(v)}</div>
+    </div>`).join("");
+}
+
+function renderProcs() {
+  const procs = getProcs();
+  const strip = document.getElementById("procFilterStrip");
+  if (state.filterApp) {
+    const appObj = APP_DATA[state.scenario].find(a => a.id === state.filterApp);
+    strip.hidden = false;
+    document.getElementById("procFilterText").textContent = `Jen procesy aplikace ${appObj ? appObj.name : state.filterApp}`;
+  } else {
+    strip.hidden = true;
+  }
+
+  document.querySelectorAll("[data-psort]").forEach(btn => {
+    const key = btn.dataset.psort;
+    const labels = { name: "Název", pid: "PID", user: "Uživatel", cpu: "Procesor", mem: "Paměť", cmd: "Příkaz" };
+    const active = state.procSortBy === key;
+    btn.classList.toggle("active", active);
+    btn.textContent = labels[key] + (active ? (state.procSortDesc ? " ↓" : " ↑") : "");
+  });
+
+  const list = document.getElementById("procsList");
+  if (!procs.length) {
+    list.innerHTML = `<div class="empty-state"><div>Hledání nic neodpovídá.</div><button class="btn" type="button" id="emptyProcClear">Zrušit hledání</button></div>`;
+    document.getElementById("emptyProcClear").onclick = () => { state.search = ""; document.getElementById("searchInput").value = ""; render(); };
+    return;
+  }
+
+  list.innerHTML = procs.map(p => {
+    const sel = state.selectedProc === p.pid;
+    const indent = state.tree && !state.search && !state.filterApp ? p.level * 16 : 0;
+    const toggleBtn = state.tree && !state.search && !state.filterApp && p.hasKids
+      ? `<button type="button" class="tree-toggle" data-toggle-pid="${p.pid}" aria-label="${p.collapsed ? "Rozbalit" : "Sbalit"}">${p.collapsed ? "▸" : "▾"}</button>`
+      : (state.tree && !state.search && !state.filterApp ? `<span style="width:20px;flex-shrink:0"></span>` : "");
+    const appMeta = p.app ? APP_DATA[state.scenario].find(a => a.id === p.app) : null;
+    const procIcon = appMeta ? appMeta.icon : "gear";
+    return `
+      <div class="row proc-grid ${sel ? "selected" : ""}" role="option" aria-selected="${sel}" tabindex="0" data-pid="${p.pid}">
+        <div class="name-cell" style="padding-left:${indent}px">
+          ${toggleBtn}
+          <div class="app-icon">${iconSvg(procIcon)}</div>
+          <div class="name-stack">
+            <span class="row-name">${escapeHtml(p.name)}</span>
+            ${p.system ? `<span class="muted">systém</span>` : (p.ja ? `<span class="muted">toto okno</span>` : "")}
+          </div>
+        </div>
+        <div class="num muted col-extra">${p.pid}</div>
+        <div class="muted col-extra">${escapeHtml(p.user)}</div>
+        <div class="num ${p.cpu > 50 ? "high" : ""}">${fmtPct(p.cpu)}</div>
+        <div class="num">${fmtMem(p.mem)}</div>
+        <div class="muted col-extra">${escapeHtml(p.cmd)}</div>
+      </div>`;
+  }).join("");
+
+  list.querySelectorAll(".row").forEach(el => {
+    el.onclick = e => {
+      if (e.target.closest("[data-toggle-pid]")) return;
+      state.selectedProc = Number(el.dataset.pid);
+      render();
+    };
+  });
+  list.querySelectorAll("[data-toggle-pid]").forEach(btn => {
+    btn.onclick = () => {
+      const pid = Number(btn.dataset.togglePid);
+      if (state.collapsedPids.has(pid)) state.collapsedPids.delete(pid);
+      else state.collapsedPids.add(pid);
+      renderProcs();
+    };
+  });
+}
+
+function renderStatus() {
+  const left = document.getElementById("statusLeft");
+  const right = document.getElementById("statusRight");
+  const isBusy = state.scenario === "busy" && !state.closedApps.has("firefox");
+  right.textContent = isBusy ? "Procesor 93 % · Paměť 13,4 GB z 16 GB" : "Procesor 14 % · Paměť 5,4 GB z 16 GB";
+
+  if (state.statusFlash) {
+    left.textContent = state.statusFlash;
+    return;
+  }
+  if (state.page === "apps") {
+    const sel = getApps().find(a => a.id === state.selectedApp);
+    if (sel?.system) { left.textContent = "Součást systému. Bez ní by prostředí přestalo fungovat, proto nejde ukončit."; right.textContent = ""; return; }
+    if (sel?.ja) { left.textContent = "Tohle je samotný Správce úloh."; right.textContent = ""; return; }
+    const count = getApps().filter(a => !a.system).length;
+    left.textContent = `${count} aplikací`;
+  } else if (state.page === "procs") {
+    const sel = getProcs().find(p => p.pid === state.selectedProc);
+    if (sel?.system) { left.textContent = "Součást systému. Bez ní by prostředí přestalo fungovat, proto nejde ukončit."; right.textContent = ""; return; }
+    if (sel?.ja) { left.textContent = "Tohle je samotný Správce úloh."; right.textContent = ""; return; }
+    if (sel && !sel.mine) { left.textContent = "Patří jinému uživateli, proto nejde ukončit."; right.textContent = ""; return; }
+    if (sel?.cmd) { left.textContent = sel.cmd; return; }
+    left.textContent = `${getProcs().length} procesů`;
+  } else {
+    left.textContent = "Poslední minuta";
+  }
+}
+
+function flashStatus(msg) {
+  state.statusFlash = msg;
+  renderStatus();
+  clearTimeout(flashStatus._t);
+  flashStatus._t = setTimeout(() => { state.statusFlash = ""; renderStatus(); }, 3500);
+}
+
+function openEndDialog() {
+  if (!canEndSelected()) return;
+  const dlg = document.getElementById("confirmDialog");
+  const title = document.getElementById("dialogTitle");
+  const text = document.getElementById("dialogText");
+  const actions = document.getElementById("dialogActions");
+
+  if (state.page === "apps") {
+    const app = getApps().find(a => a.id === state.selectedApp);
+    if (!app) return;
+    title.textContent = `Ukončit „${app.name}“?`;
+    text.textContent = "Aplikace bude požádána o zavření. Nejdřív si v ní uložte rozdělanou práci.";
+    actions.innerHTML = `<button class="btn" type="button" id="dlgCancel">Zrušit</button><button class="btn primary" type="button" id="dlgConfirm">Ukončit úlohu</button>`;
+    dlg.showModal();
+    document.getElementById("dlgCancel").onclick = () => dlg.close();
+    document.getElementById("dlgConfirm").onclick = () => {
+      if (app.stuck) {
+        // Demonstrate 2-step safe escalation (SIGTERM -> unresponsive -> Force quit)
+        title.textContent = `„${app.name}“ neodpovídá`;
+        text.textContent = "Můžete ještě chvíli počkat, nebo aplikaci vynuceně zavřít. Neuložená práce v ní se ztratí.";
+        actions.innerHTML = `<button class="btn" type="button" id="dlgWait">Počkat</button><button class="btn destructive" type="button" id="dlgForce">Vynutit ukončení</button>`;
+        document.getElementById("dlgWait").onclick = () => { dlg.close(); flashStatus(`Čeká se na „${app.name}“…`); };
+        document.getElementById("dlgForce").onclick = () => {
+          state.closedApps.add(app.id);
+          state.selectedApp = null;
+          state.detailOpen = false;
+          dlg.close();
+          render();
+          flashStatus(`„${app.name}“ bylo zavřeno.`);
+        };
+      } else {
+        state.closedApps.add(app.id);
+        state.selectedApp = null;
+        state.detailOpen = false;
+        dlg.close();
+        render();
+        flashStatus(`„${app.name}“ bylo zavřeno.`);
+      }
+    };
+  } else if (state.page === "procs") {
+    const proc = getProcs().find(p => p.pid === state.selectedProc);
+    if (!proc) return;
+    title.textContent = `Ukončit proces „${proc.name}“?`;
+    text.textContent = "Proces bude požádán o ukončení. Neuložená data se mohou ztratit.";
+    actions.innerHTML = `<button class="btn" type="button" id="dlgCancel">Zrušit</button><button class="btn primary" type="button" id="dlgConfirm">Ukončit proces</button>`;
+    dlg.showModal();
+    document.getElementById("dlgCancel").onclick = () => dlg.close();
+    document.getElementById("dlgConfirm").onclick = () => {
+      state.closedPids.add(proc.pid);
+      state.selectedProc = null;
+      dlg.close();
+      render();
+      flashStatus(`Proces „${proc.name}“ byl ukončen.`);
+    };
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// Wire controls
+document.querySelectorAll("[data-set-viewport]").forEach(btn => {
+  btn.onclick = () => {
+    document.documentElement.dataset.viewport = btn.dataset.setViewport;
+    document.querySelectorAll("[data-set-viewport]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+  };
+});
+document.querySelectorAll("[data-set-theme]").forEach(btn => {
+  btn.onclick = () => {
+    document.documentElement.dataset.theme = btn.dataset.setTheme;
+    document.querySelectorAll("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+  };
+});
+document.querySelectorAll("[data-set-scenario]").forEach(btn => {
+  btn.onclick = () => {
+    state.scenario = btn.dataset.setScenario;
+    state.closedApps.clear();
+    state.closedPids.clear();
+    state.selectedApp = null;
+    state.detailOpen = false;
+    document.querySelectorAll("[data-set-scenario]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    render();
+  };
+});
+
+document.querySelectorAll(".sidebar-entry").forEach(btn => {
+  btn.onclick = () => {
+    state.page = btn.dataset.page;
+    state.search = "";
+    document.getElementById("searchInput").value = "";
+    render();
+  };
+});
+
+document.getElementById("searchInput").oninput = e => { state.search = e.target.value; render(); };
+document.getElementById("detailsBtn").onclick = () => { state.detailOpen = !state.detailOpen; render(); };
+document.getElementById("closeDetailBtn").onclick = () => { state.detailOpen = false; render(); };
+document.getElementById("endBtn").onclick = openEndDialog;
+document.getElementById("detailEndBtn").onclick = openEndDialog;
+
+document.getElementById("showCulpritBtn").onclick = () => {
+  state.selectedApp = "firefox";
+  state.detailOpen = true;
+  render();
+};
+document.getElementById("showAppProcsBtn").onclick = () => {
+  state.filterApp = state.selectedApp;
+  state.page = "procs";
+  render();
+};
+document.getElementById("clearProcFilterBtn").onclick = () => {
+  state.filterApp = null;
+  render();
+};
+document.getElementById("coresToggleBtn").onclick = () => {
+  state.showCores = !state.showCores;
+  renderPerf();
+};
+
+document.querySelectorAll("[data-tree]").forEach(btn => {
+  btn.onclick = () => {
+    state.tree = btn.dataset.tree === "true";
+    document.querySelectorAll("[data-tree]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    renderProcs();
+  };
+});
+document.querySelectorAll("[data-sort]").forEach(btn => {
+  btn.onclick = () => {
+    const k = btn.dataset.sort;
+    if (state.sortBy === k) state.sortDesc = !state.sortDesc;
+    else { state.sortBy = k; state.sortDesc = k !== "name"; }
+    renderApps();
+  };
+});
+document.querySelectorAll("[data-psort]").forEach(btn => {
+  btn.onclick = () => {
+    const k = btn.dataset.psort;
+    if (state.procSortBy === k) state.procSortDesc = !state.procSortDesc;
+    else { state.procSortBy = k; state.procSortDesc = k !== "name" && k !== "user" && k !== "cmd"; }
+    renderProcs();
+  };
+});
+
+// Keyboard shortcuts (spec 09-app-language.md)
+document.addEventListener("keydown", e => {
+  if (document.getElementById("confirmDialog").open) return;
+  if (e.ctrlKey && e.key === "1") { e.preventDefault(); state.page = "apps"; render(); }
+  if (e.ctrlKey && e.key === "2") { e.preventDefault(); state.page = "perf"; render(); }
+  if (e.ctrlKey && e.key === "3") { e.preventDefault(); state.page = "procs"; render(); }
+  if (e.ctrlKey && e.key.toLowerCase() === "f") {
+    e.preventDefault();
+    if (state.page === "perf") { state.page = "apps"; render(); }
+    document.getElementById("searchInput").focus();
+  }
+  if (e.key === "Delete" && canEndSelected()) { e.preventDefault(); openEndDialog(); }
+  if (e.key === "Escape") {
+    if (state.search) { state.search = ""; document.getElementById("searchInput").value = ""; render(); }
+    else if (state.detailOpen) { state.detailOpen = false; render(); }
+  }
+});
+
+// Optional query parameters for clean automated previews (?page=perf&theme=light&shot=1&lang=en)
+const params = new URLSearchParams(location.search);
+if (params.get("shot") === "1") document.documentElement.dataset.shot = "1";
+if (params.get("theme")) document.documentElement.dataset.theme = params.get("theme");
+if (params.get("viewport")) document.documentElement.dataset.viewport = params.get("viewport");
+if (params.get("scenario")) state.scenario = params.get("scenario");
+if (params.get("page")) state.page = params.get("page");
+if (params.get("cores") === "1") state.showCores = true;
+
+render();
+
+if (params.get("lang") === "en") {
+  document.documentElement.lang = "en";
+  const map = new Map([
+    ["Správce úloh", "Task Manager"],
+    ["Aplikace", "Applications"],
+    ["Výkon", "Performance"],
+    ["Procesy", "Processes"],
+    ["Seznam", "List"],
+    ["Strom", "Tree"],
+    ["Podrobnosti", "Details"],
+    ["Ukončit", "End task"],
+    ["Všechno běží plynule", "Everything is running smoothly"],
+    ["Počítač teď nic nebrzdí.", "Nothing is slowing the computer down right now."],
+    ["Název", "Name"],
+    ["Procesor ↓", "Processor ↓"],
+    ["Paměť", "Memory"],
+    ["Procesor", "Processor"],
+    ["Disk", "Disk"],
+    ["Síť", "Network"],
+    ["Grafika", "Graphics"],
+    ["Uživatel", "User"],
+    ["Příkaz", "Command"],
+    ["Soubory", "Files"],
+    ["Přehrávač", "Player"],
+    ["Systém a pozadí", "System and background"],
+    ["toto okno", "this window"],
+    ["systém", "system"],
+    ["11 procesů", "11 processes"],
+    ["2 procesů", "2 processes"],
+    ["5 aplikací", "5 applications"],
+    ["11 procesů", "11 processes"],
+    ["Poslední minuta", "Last minute"],
+    ["Procesor 14 % · Paměť 5,4 GB z 16 GB", "Processor 14% · Memory 5.4 GB of 16 GB"],
+    ["Poslední minuta · Intel Core i5-1240P · 2,4 GHz · 8 jader", "Last minute · Intel Core i5-1240P · 2.4 GHz · 8 cores"],
+    ["Ukázat jednotlivá jádra", "Show individual cores"],
+    ["Model", "Model"],
+    ["Aktuální frekvence", "Current speed"],
+    ["2,4 GHz", "2.4 GHz"],
+    ["Počet jader", "Cores"],
+    ["Stav", "Status"],
+    ["Procesor stíhá bez čekání", "The processor is keeping up smoothly."],
+    ["· V klidu", "· Calm"],
+    ["· Stačí", "· Enough"],
+    ["· Připojeno", "· Connected"]
+  ]);
+  document.getElementById("searchInput").placeholder = "Search";
+  const walk = document.createTreeWalker(document.getElementById("appWindow"), NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walk.nextNode())) {
+    const trimmed = node.nodeValue.trim();
+    if (map.has(trimmed)) {
+      node.nodeValue = node.nodeValue.replace(trimmed, map.get(trimmed));
+    } else if (/^\d+,\d+ (%|GB|MB\/s)$/.test(trimmed)) {
+      node.nodeValue = node.nodeValue.replace(",", ".");
+    }
+  }
+}
+</script>
+</body>
+</html>
