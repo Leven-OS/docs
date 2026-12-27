@@ -14,10 +14,14 @@ The product owner decides looks, behaviour, scope, architecture, money and publi
 ## Every agent, every task
 However you got the task, record it before you start and record the result when you finish, including a line in [docs/CHANGES.md](docs/CHANGES.md). The plan by stages is [docs/roadmap/](docs/roadmap/README.md): update the status of your item there. Work in your own copy and branch, never in a folder another agent uses. Details in [docs/COLLABORATION.md](docs/COLLABORATION.md).
 
+**Open a pull request only after the owner has approved the result**, above all for designs and proposals. Until then keep the work on your branch or show it to the owner directly.
+
 ## Priorities when they collide
 Stability, clarity, speed, beauty, amount of settings.
 
 ## Where things are
+The map with dependencies: [docs/REPOSITORIES.md](docs/REPOSITORIES.md).
+
 | Repository | What it is | Specification (`docs/specification/`) |
 |---|---|---|
 | `design` | every shared UI element, icons, fonts, wallpapers, tokens | 01, 02, 09 |
