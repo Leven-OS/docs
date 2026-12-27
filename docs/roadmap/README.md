@@ -13,10 +13,10 @@ Everything that has to happen before Leven OS can be released, stage by stage. T
 | [C. Image, updates, installer](C-image-updates-installer.md) | our own image, updates, going back, an installer | 1 | 4 | 7 | 12 | not finished | all 20 broken updates from [11](../specification/11-system-image.md) start in a virtual machine and on a real computer |
 | [D. Devices](D-devices.md) | devices and hardware | 0 | 2 | 7 | 9 | not finished | out of the hundred most widespread devices the basics work for 95 % and the options for 95 % of the chosen brands; what we have not tried does not count |
 | [E. Work, play, safety, help](E-work-play-safety-help.md) | work, entertainment, safety, help | 1 | 7 | 11 | 19 | not finished | a person moves over from Windows without anyone's help |
-| [F. Public trial and release](F-public-trial-and-release.md) | public trial and release | 0 | 1 | 9 | 10 | not finished | at least 4 out of 5 people manage each of the ten tasks from the brief without advice |
+| [F. Public trial and release](F-public-trial-and-release.md) | public trial and release | 0 | 2 | 8 | 10 | not finished | at least 4 out of 5 people manage each of the ten tasks from the brief without advice |
 | [G. Life after release](G-after-release.md) | keep the released system safe and working | – | – | – | – | runs all the time | none, it runs all the time |
 | [R. Repositories and English](R-repositories-and-english.md) | the project lives in separate repositories in the Leven-OS organisation, everything in English | 5 | 3 | 5 | 13 | not finished | a fresh download from GitHub passes the full test suite, builds an image and installs |
-| **Total** |  | 12 | 42 | 52 | 106 | not finished |  |
+| **Total** |  | 12 | 43 | 51 | 106 | not finished |  |
 
 **Open items by what they wait for** (an item can wait for more things): work 53, computer 43, owner 15, people 5, outside 5.
 

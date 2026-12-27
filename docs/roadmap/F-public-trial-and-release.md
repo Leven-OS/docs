@@ -15,5 +15,5 @@ How to read and update the table: [README](README.md).
 | F5 | Trial with five people, then with fifty | 4 out of 5 on every task; fifty people for 14 days without data loss or a computer that does not start | not started | waits: people | Takes at least 14 days |
 | F6 | Website and installation guide | a person without experience gets to a running USB stick | not started | waits: work, owner | Needs the domain from N1 |
 | F7 | Downloads and mirrors | the image can be verified, one server failing stops nothing | not started | waits: work, owner | |
-| F8 | List of what does not work | true, and on the website before the Download button | not started | waits: work | |
+| F8 | List of what does not work | true, and on the website before the Download button | partial | waits: work | |
 | F9 | Operation | a contact answering within 7 days, 3 for security; costs approved by the owner; a second person with the keys releases a fix by following the guide | not started | waits: owner, people | |
