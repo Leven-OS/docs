@@ -2,6 +2,7 @@
 
 Newest first, one line per finished task: date, agent, parts touched, what changed, link to the pull request or commit.
 
+- 2026-12-27, Claude, design, desktop, apps: fixed black text on primary buttons and the sign-in clock; added roadmap A30 (zram) and A31 (power profile and memory in Task Manager).
 - 2026-12-27, Claude, all: better READMEs in the code repositories, map of repositories in docs/REPOSITORIES.md.
 - 2026-12-26, Claude, all: split into private repositories in Leven-OS (16 parts, `leven`, `.github`, `internal`), each with a licence and an agent guide.
 - 2026-12-26, Claude, all: roadmap moved to docs/roadmap/, specification translated to English; fixed PrintScreen, Windows program installs and the boundary check broken by the rename.
