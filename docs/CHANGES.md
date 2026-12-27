@@ -2,7 +2,7 @@
 
 Newest first, one line per finished task: date, agent, parts touched, what changed, link to the pull request or commit.
 
-- 2026-12-27, Claude, platform, design, desktop, tasks, leven: power mode as a dropdown in Task Manager and a tile in quick settings, approved by the owner (platform#2, design#3, desktop#3, tasks#4, leven#3; open).
+- 2026-12-27, Claude, platform, design, desktop, tasks, leven: power mode as a dropdown in Task Manager and a tile in quick settings, approved by the owner (platform#2, design#3, desktop#3, tasks#4, leven#3; merged).
 - 2026-12-27, Antigravity, tasks/docs: Task Manager source research, approved clickable prototype (docs#5), and implementation in `Leven-OS/tasks` (tasks#2, leven#2; built, tested and merged by Claude; no package or image built yet).
 - 2026-12-27, Claude, design, desktop, apps: fixed black text on primary buttons and the sign-in clock; added roadmap A30 (zram) and A31 (power profile and memory in Task Manager).
 - 2026-12-27, Claude, all: better READMEs in the code repositories, map of repositories in docs/REPOSITORIES.md.
