@@ -1014,7 +1014,7 @@
             </div>
 
             <button class="btn" id="detailsBtn" type="button" disabled>Podrobnosti</button>
-            <button class="btn primary" id="endBtn" type="button" disabled>Ukončit</button>
+            <button class="btn" id="endBtn" type="button" disabled>Ukončit</button>
           </div>
         </header>
 
@@ -1067,7 +1067,7 @@
             </div>
             <div class="detail-actions">
               <button class="btn" id="showAppProcsBtn" type="button">Zobrazit procesy aplikace</button>
-              <button class="btn primary" id="detailEndBtn" type="button">Ukončit aplikaci</button>
+              <button class="btn" id="detailEndBtn" type="button">Ukončit aplikaci</button>
             </div>
           </div>
         </section>
@@ -1196,7 +1196,7 @@ const PERF_DATA = {
   calm: {
     cpu: {
       title: "Procesor", value: "14 %", status: "V klidu", warn: false,
-      caption: "Poslední minuta · Intel Core i5-1240P · 2,4 GHz · 8 jader",
+      caption: "Poslední minuta",
       series: [12,15,14,18,16,13,12,15,19,17,14,13,12,14,16,15,13,14,15,14],
       cores: [18,12,24,9,15,11,14,10],
       details: [
@@ -1430,23 +1430,20 @@ function render() {
 function renderApps() {
   const apps = getApps();
   const isBusy = state.scenario === "busy" && !state.closedApps.has("firefox");
+  const cardWrap = document.querySelector(".status-card-wrap");
   const card = document.getElementById("statusCard");
   const glyph = document.getElementById("statusGlyph");
   const headline = document.getElementById("statusHeadline");
   const desc = document.getElementById("statusDesc");
   const culpritBtn = document.getElementById("showCulpritBtn");
 
+  cardWrap.hidden = !isBusy;
   card.classList.toggle("warn", isBusy);
   if (isBusy) {
     glyph.innerHTML = '<path d="M12 4L3 20h18L12 4z"/><path d="M12 10v4M12 17h.01"/>';
     headline.textContent = "„Firefox“ silně vytěžuje procesor";
     desc.textContent = "Aplikace neodpovídá. Její ukončení počítač zrychlí.";
     culpritBtn.hidden = false;
-  } else {
-    glyph.innerHTML = '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>';
-    headline.textContent = "Všechno běží plynule";
-    desc.textContent = "Počítač teď nic nebrzdí.";
-    culpritBtn.hidden = true;
   }
 
   // Sort headers
