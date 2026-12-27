@@ -1,6 +1,6 @@
 # Map of repositories
 
-All are in [Leven-OS](https://github.com/Leven-OS) and private.
+All are in [Leven-OS](https://github.com/Leven-OS). All are public since 27. 12. 2026 except `internal`.
 
 ```mermaid
 flowchart BT

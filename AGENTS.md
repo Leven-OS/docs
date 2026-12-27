@@ -2,9 +2,9 @@
 
 Leven OS is a Linux desktop system meant to replace Windows 11 for ordinary people: a shell on KWin (Qt 6, QML, C++), its own apps (Rust + QML), Ubuntu 26.04 base. The measure of quality is the owner's mum: if she cannot work it out, it is not done.
 
-**This is the central repository: rules, specifications and cross-cutting tasks. The code is in the other private repositories of Leven-OS; change it there, on a branch, with a pull request. Without code access, do research, design and review only.**
+**This is the central repository: rules, specifications and cross-cutting tasks. The code is in the other repositories of Leven-OS; change it there, on a branch, with a pull request. Without code access, do research, design and review only.**
 
-The owner's decisions (`docs/ROZHODNUTI.md`) are private and not here: ask the owner or the director before proposing a look or behaviour.
+The owner's decisions (`docs/ROZHODNUTI.md`) are private (in `internal`) and not here: ask the owner or the director before proposing a look or behaviour.
 
 Read this file, then [docs/COLLABORATION.md](docs/COLLABORATION.md) for how work is handed over, then only the parts you need. Internal documents are in Czech.
 
@@ -58,4 +58,4 @@ cd tree && node tools/boundary.mjs && node tools/translations.mjs
 If you cannot run the tests where you are, say "not run" in the pull request. Never write that something works because it looks right.
 
 ## Never
-Publish anything or change repository visibility. Push to `main`. Install on the owner's Windows, touch disks or delete outside the project without an explicit yes from the owner. Run `wsl --shutdown`. Create accounts or spend money. Put secrets or personal data into the repository, an issue or an outside service.
+Publish anything or change repository visibility. Push to `main`. Install on the owner's Windows, touch disks or delete outside the project without an explicit yes from the owner. Run `wsl --shutdown`. Create accounts or spend money. Put secrets or personal data into the repository, an issue or an outside service. The repositories are public: that includes branches, pull request texts, comments, quotes of the owner and screenshots of a real desktop.
