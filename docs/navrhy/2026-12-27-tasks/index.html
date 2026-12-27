@@ -1866,7 +1866,7 @@ document.addEventListener("keydown", e => {
   }
 });
 
-// Optional query parameters for clean automated previews (?page=perf&theme=light&shot=1)
+// Optional query parameters for clean automated previews (?page=perf&theme=light&shot=1&lang=en)
 const params = new URLSearchParams(location.search);
 if (params.get("shot") === "1") document.documentElement.dataset.shot = "1";
 if (params.get("theme")) document.documentElement.dataset.theme = params.get("theme");
@@ -1876,6 +1876,64 @@ if (params.get("page")) state.page = params.get("page");
 if (params.get("cores") === "1") state.showCores = true;
 
 render();
+
+if (params.get("lang") === "en") {
+  document.documentElement.lang = "en";
+  const map = new Map([
+    ["Správce úloh", "Task Manager"],
+    ["Aplikace", "Applications"],
+    ["Výkon", "Performance"],
+    ["Procesy", "Processes"],
+    ["Seznam", "List"],
+    ["Strom", "Tree"],
+    ["Podrobnosti", "Details"],
+    ["Ukončit", "End task"],
+    ["Všechno běží plynule", "Everything is running smoothly"],
+    ["Počítač teď nic nebrzdí.", "Nothing is slowing the computer down right now."],
+    ["Název", "Name"],
+    ["Procesor ↓", "Processor ↓"],
+    ["Paměť", "Memory"],
+    ["Procesor", "Processor"],
+    ["Disk", "Disk"],
+    ["Síť", "Network"],
+    ["Grafika", "Graphics"],
+    ["Uživatel", "User"],
+    ["Příkaz", "Command"],
+    ["Soubory", "Files"],
+    ["Přehrávač", "Player"],
+    ["Systém a pozadí", "System and background"],
+    ["toto okno", "this window"],
+    ["systém", "system"],
+    ["11 procesů", "11 processes"],
+    ["2 procesů", "2 processes"],
+    ["5 aplikací", "5 applications"],
+    ["11 procesů", "11 processes"],
+    ["Poslední minuta", "Last minute"],
+    ["Procesor 14 % · Paměť 5,4 GB z 16 GB", "Processor 14% · Memory 5.4 GB of 16 GB"],
+    ["Poslední minuta · Intel Core i5-1240P · 2,4 GHz · 8 jader", "Last minute · Intel Core i5-1240P · 2.4 GHz · 8 cores"],
+    ["Ukázat jednotlivá jádra", "Show individual cores"],
+    ["Model", "Model"],
+    ["Aktuální frekvence", "Current speed"],
+    ["2,4 GHz", "2.4 GHz"],
+    ["Počet jader", "Cores"],
+    ["Stav", "Status"],
+    ["Procesor stíhá bez čekání", "The processor is keeping up smoothly."],
+    ["· V klidu", "· Calm"],
+    ["· Stačí", "· Enough"],
+    ["· Připojeno", "· Connected"]
+  ]);
+  document.getElementById("searchInput").placeholder = "Search";
+  const walk = document.createTreeWalker(document.getElementById("appWindow"), NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walk.nextNode())) {
+    const trimmed = node.nodeValue.trim();
+    if (map.has(trimmed)) {
+      node.nodeValue = node.nodeValue.replace(trimmed, map.get(trimmed));
+    } else if (/^\d+,\d+ (%|GB|MB\/s)$/.test(trimmed)) {
+      node.nodeValue = node.nodeValue.replace(",", ".");
+    }
+  }
+}
 </script>
 </body>
 </html>
