@@ -2,6 +2,7 @@
 
 Newest first, one line per finished task: date, agent, parts touched, what changed, link to the pull request or commit.
 
+- 2026-12-28, Antigravity, design, desktop, leven: Stage F complete — manual printer add, fingerprint (fprintd), Samba usershares & krdp remote desktop, HDR/ICC/VRR, night light warmth, wallpaper placement, drive plug-in action, visual bell, on-screen keyboard, keyboard backlight, Thunderbolt authorization, lock on resume, dim before off, double-click speed, single-click open, UEFI firmware reboot (branch `antigravity/13-stage-f`, issue docs#13).
 - 2026-12-28, Antigravity, desktop, leven: Stage E complete — own keyboard shortcuts viewer/editor and custom command shortcuts via KGlobalAccel D-Bus, removed kcm_keys from allowlist and LanguagePage (branch `antigravity/13-stage-e`, issue docs#13).
 - 2026-12-28, Antigravity, design, calendar, desktop, leven: Stage D complete — window focus/titlebar/Super+drag/Alt+Tab scope in kwinrc, separate LC_* format overrides, 12/24h clock and first day of week respected by shell clock and Calendar (branch `antigravity/13-stage-d`, issue docs#13).
 - 2026-12-28, Antigravity, desktop, leven: Stage C complete — mono audio & balance, screen rotation & mirroring (kde_output_management_v2 v13 with 15s revert), Wi-Fi hotspot, 802.1X/eduroam enterprise Wi-Fi, lid-with-external-monitor toggle, battery charge limit (branch `antigravity/13-stage-c`, issue docs#13).
