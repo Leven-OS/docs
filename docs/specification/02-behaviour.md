@@ -139,7 +139,7 @@ Our own app, ten sections: Overview, Internet, Devices, Display and sound, Appea
 - **Appearance:** theme, color, transparency, blur, wallpaper. **Windows:** with or without gaps, corner radius, reduce motion, snapping, layout bar. **Panel and menu:** shape, size, hiding, date and seconds in the clock, most frequent apps. **Sound:** volume and output. **Display:** night light, size of text and controls 100 to 200 %, only sizes at which the menu fits are offered. KWin remembers it for each screen separately.
 - "Vrátit výchozí vzhled" (Restore default appearance) restores the whole appearance, it does not touch pinned apps.
 - A second launch shows the already open window.
-- What P1 does not have yet opens Plasma's settings under the name "Pokročilé nastavení systému" (Advanced system settings). None of the ten test tasks leads there.
+- Selected vetted KDE settings modules can be opened via the `kcmshell6` launcher (`libkf6kcmutils-bin`) from a "More in KDE settings" section at the bottom of a "More options" sub-page; links hide when a module is not installed. The full `systemsettings` app is not shipped.
 
 ## First run (P1)
 
