@@ -14,6 +14,19 @@ Design by the technical lead, 25. 12. 2026 (points C5 to C9 in the [roadmap](../
 - **Known gap:** starting Windows from our menu may ask for the key every time on a disk with BitLocker. Verify on real Windows, or start Windows through the computer's own boot menu.
 - Tests: `cargo test`, scenario `instalator` (clicking without disks), `nastroje/obraz/zkouska-instalace.sh` (virtual machine, power failure too). Results are in [STAV](../STAV.md).
 
+## Setup after booting from the flash drive (27. 12. 2026)
+- The live system starts with a full-screen choice "Install" or "Try it"; inside the live desktop the same wizard stays a window. Replaces "a try-out system boots with one Install button" below.
+- `leven-installer --setup`, run by `/usr/lib/leven-installer/leven-setup-session` (its own KWin, then the desktop).
+- The first run after installation also asks about automatic updates and offers taking over files from the old computer; both can be skipped.
+
+## Launcher for Windows and other Linux (28. 12. 2026)
+- One program, `launcher/` in `installer`, built as an exe and as a Flatpak. It uses the installer's own pages, wording and rules about disks (`helper/src/drives.rs`), nothing is copied.
+- It checks the computer, downloads the signed image and makes a flash drive. It never changes the disks of the computer.
+- Flash drives: only removable ones that are out of use; the beginning is written last; everything is read back and compared. Tried in a virtual machine from a Flatpak sandbox, the written drive started another machine with Secure Boot on.
+- **Off: writing the flash drive on Windows** (`LEVEN_WINDOWS_STICKS`), until it is tried on a virtual Windows.
+- **Off: restarting straight into the installer.** A safe return to the original system is not proven, on Windows least of all (BitLocker, boot order).
+- Nothing is published, so a normal build only checks the computer. Publishing needs an address, a signing key and, for Windows, a code signing certificate.
+
 ## How others do it
 | System | What installation asks | What only at first run | The reason we take |
 |---|---|---|---|
