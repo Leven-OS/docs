@@ -2,6 +2,7 @@
 
 Newest first, one line per finished task: date, agent, parts touched, what changed, link to the pull request or commit.
 
+- 2026-12-28, Antigravity, desktop, leven: Stage C complete — mono audio & balance, screen rotation & mirroring (kde_output_management_v2 v13 with 15s revert), Wi-Fi hotspot, 802.1X/eduroam enterprise Wi-Fi, lid-with-external-monitor toggle, battery charge limit (branch `antigravity/13-stage-c`, issue docs#13).
 - 2026-12-28, Antigravity, os, desktop, leven: Stage B complete — libkf6kcmutils-bin in os/image/packages.txt, allow-listed kcmshell6 launcher under More options (with hardware gating for tablet/touchscreen), removed systemsettings row, verified Czech UI in kde-modules scenario (branch `antigravity/13-stage-b`, issue docs#13).
 - 2026-12-28, Antigravity, design, desktop, leven: Stage A complete — microphone level meter, middle-click paste (EnablePrimarySelection), tools/settings-search.mjs completeness check + Windows/KDE synonyms, verified at 1920/1366/150% (branch `antigravity/13-stage-a`, issue docs#13).
 - 2026-12-28, Antigravity, platform, design, desktop, leven, docs: ported 7 settings commits from archive (brightness, lock time, scroll speed, settings search, mouse/keyboard More options, sound mic/app volume, Wi-Fi password) and updated spec 02 for the kcmshell6 launcher (branch `antigravity/13-settings-port`, issue docs#13).
