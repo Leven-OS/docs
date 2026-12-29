@@ -14,10 +14,11 @@ The rest of the document is a survey. It recommended the bottom panel, the owner
 | Gaps | follows the same setting as windows and the panel. Without gaps grown together with the edge, with gaps it floats 8 px below it and has all corners rounded. **The thin strip is always stuck to the edge**, even with gaps |
 | Choice "thin strip only" in Settings | the notch does not expand by itself: progress is only the strip, a notification lights it up for 6 s and the text is in the side panel. A mouse resting against the edge or a click expands it. An alarm always opens |
 | Nothing running | not visible |
-| Expanded | after a click, width 336 px, grows downward from the same place: what it is, how far it is, one button. No cards inside |
+| Opened | by resting the mouse on it (140 ms, 300 ms over the thin strip) or by a click; it detaches into the floating form with all corners rounded, even without gaps, and closes 0.4 s after the mouse leaves (owner 28. 12., before only after a click). Width 336 px, grows downward |
+| What opened shows | what exactly, how much of how much, speed, time left (estimated where an app reports only a share) and buttons: open folder or app, pause, cancel. At rest only the short form. No cards inside |
 | Notification | slides out of the notch and replaces the cards above the clock. After 6 s it retracts, stays under the mouse, can be found in the list. Several at once go one after another, from one app they merge |
 | Priority | alarm, notification, transfers and installations, timer (in the last minute to the front) |
-| Maximized window or a window at the top edge in the middle | a 120 × 5 px strip with progress only. A click below it belongs to the window. It stretches only when the mouse rests against the top edge for about 300 ms, so that the way to the tabs does not open it |
+| Maximized window or a window at the top edge in the middle | a 120 × 5 px strip with progress only. A click below it belongs to the window. It opens only when the mouse rests against the top edge for about 300 ms, so that the way to the tabs does not open it |
 | Full screen | nothing, only the alarm |
 | Alarm | shows in the notch, today's separate small window disappears |
 | Dragging a window up | the notch retracts and makes room for the layout bar |

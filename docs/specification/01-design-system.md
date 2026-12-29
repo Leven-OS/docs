@@ -101,9 +101,15 @@ Window surfaces, strips and cards are almost neutral (only a tint of the hue). T
 | `stredni` | 200 | notifications, small shifts |
 | `velke` | 240 | opening the menu, quick settings and side panel |
 
-- Menu, quick settings and side panel **grow out from the edge where their button is** (at most 180 px, `vyjeti`). The content travels with them, nothing scales down, text stays sharp. `Plocha` can do this (`otevrena`, `zprava`).
-- A window **glides** to its new place in 220 ms: maximizing, snapping to an edge, layouts. A KWin effect does this (`shell/kwin/pohyb`), because the original one was broken by our gaps. What a person drags with the mouse is under their hand at once.
-- Small things appear with a 12 px shift and a fade. Closing is always shorter than opening.
+- Menu and quick settings **grow out from the edge where their button is** (at most 180 px, `vyjeti`). The content travels with them, nothing scales down, text stays sharp. `Plocha` can do this (`otevrena`, `zprava`).
+- The side panel slides in whole from the screen edge without fading, like the Windows notification pane (`Area.travel`, `Area.fades`).
+- A window opens growing from 94 % while fading in (200 ms) and closes the same way backwards (140 ms). The shell's own surfaces are left out, they animate themselves. KWin script effects only take named curves, so these use cubic out and in instead of the token curves.
+- Switching desktops slides only the windows; wallpaper, icons and widgets are the same on every desktop and stay.
+- The overview spreads in 240 ms and gathers in 200 ms on the move curve. KWin effects cannot read `Tokens`, the build takes the durations from `design/motion.cmake`, generated from the tokens.
+- A window **glides** to its new place in 240 ms: maximizing, snapping to an edge, layouts. A KWin effect does this (`shell/kwin/pohyb`), because the original one was broken by our gaps. What a person drags with the mouse is under their hand at once.
+- Small things appear with a 12 px shift and a fade (`design/components/Appear.qml`: context menus, title bar layout menu, panel tooltips and previews, shutdown question). Closing is always shorter than opening.
+- A shape that changes (the island) moves all its edges and corners together: 240 ms entrance curve when growing, 200 ms move curve when shrinking; old content leaves at once, new content fades in after 80 ms.
+- A minimized window flies to its icon in the panel (the panel tells KWin where each icon is).
 - An animation can be interrupted at any time and controls do not wait for it. Typing into search works at once, not only after the menu has opened.
 - Nothing uses springs or bounce. Nothing moves by itself.
 - **Reduce motion:** our elements only fade in 80 ms, the shift disappears. Windows of all programs move instantly.

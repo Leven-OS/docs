@@ -109,6 +109,17 @@ I went through the source code and documentation (`LinuxHello/linux-hello`, vers
 
 - Unverified: the actual PAM files in Ubuntu 26.04 including `nullok`, `fprintd` rules, the wallet in combination with fingerprint.
 
+## PIN as built (task T17, 28. 12. 2026)
+The owner decided to use LinuxHello, frozen so that it does not update itself. Package `leven-hello` (`tools/hello/`), review in `docs/LINUXHELLO-REVIEW.md`. In the system image, with every use off; no image has been built with it yet.
+
+- **PIN only.** Finger and face are not switched on in the module.
+- **Three uses, all off after installing:** sign-in (`greetd`), unlocking (`kde`), administrator confirmation (`polkit-1`). One line is added to each PAM file and removed again; the password line is never touched.
+- **An account counts only after it turned its PIN on** in Settings with its password (group `leven-hello`).
+- **The password:** on a PIN question every screen offers "Use password". When the service is off or missing, the password is asked directly. When the PIN is locked, it is still asked: typing one fails and says why, "Use password" leads on.
+- **Administrator confirmation** uses the module's `unlock` context, because polkit's helper runs outside any login session. A remote polkit question can therefore take the PIN too.
+- Signing in with a PIN leaves the password wallet locked.
+- The table above gives PIN only for unlocking. The owner's later decision to use LinuxHello is why sign-in and administrator confirmation are offered as switches; the owner can take them away.
+
 ## Sources
 1. https://github.com/boltgolt/howdy
 2. https://github.com/sddm/sddm/blob/develop/src/daemon/Display.cpp (`startAuth`)

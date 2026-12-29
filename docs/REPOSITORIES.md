@@ -31,7 +31,7 @@ Arrows go from a part to what uses it. Parts may use only what is below them.
 | [installer](https://github.com/Leven-OS/installer) | installing on a computer | design, platform |
 | [os](https://github.com/Leven-OS/os) | image, packages, updates | the whole tree |
 | [leven](https://github.com/Leven-OS/leven) | assembles everything, builds and tests | all |
-| [.github](https://github.com/Leven-OS/.github) | constitution, organisation page | – |
+| [.github](https://github.com/Leven-OS/.github) | constitution, organisation page, shared build workflow | – |
 | [internal](https://github.com/Leven-OS/internal) | private decisions, plans, designs (Czech) | – |
 
 ## Where do I change it
@@ -45,6 +45,8 @@ Arrows go from a part to what uses it. Parts may use only what is below them.
 | installation, image, updates | `installer`, `os` |
 | click tests, test system | `leven` |
 | a rule, specification, plan | `docs` |
+
+Code is changed only in these repositories, on a branch with a pull request. Releases and Flatpak: [29](specification/29-repositories.md).
 
 A change that crosses repositories goes from the bottom: first the library handles old and new, then the users move, then the old is removed.
 Details: [29. Splitting into repositories](specification/29-repositories.md).

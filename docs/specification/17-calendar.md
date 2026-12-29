@@ -10,7 +10,7 @@ One window: on the left a small month and "New event", on the right a large mont
 - **Quick entry:** click a day, type, Enter. From "zubař 14:30" (dentist 14:30) the time is taken and below the field one sees what will be created.
 - **Birthdays:** every year, all day.
 - **One calendar of one's own**, others only from a link.
-- Public holidays as in the side panel. Name days once there is a list with a clear licence.
+- Public holidays as in the side panel: those of the country the time zone is in (KHolidays), named in the language of its holiday file. Name days once there is a list with a clear licence.
 
 ## Reminders
 - An event with a time: on in advance, one hour before. All-day: the day before at 18:00 or the same day at 9:00, never at midnight.

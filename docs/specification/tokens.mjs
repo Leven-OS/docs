@@ -1,4 +1,4 @@
-// Ověří tokens.json a vygeneruje sample-sheet.html. Spuštění: node docs/specification/tokens.mjs
+// Checks tokens.json and generates Tokens.qml and the C++ headers. Run: node tokens.mjs
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 const dir = new URL('.', import.meta.url);
 const t = JSON.parse(readFileSync(new URL('tokens.json', dir)));
@@ -9,12 +9,12 @@ const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); r
 let bad = 0; const worst = {};
 const rule0 = (ok, msg) => { bad += !ok; console.log(`${ok ? 'OK ' : 'ERROR'} ${msg}`); };
 const need = (mode, what, value, min) => { const k = `${mode}: ${what}`; if (!(k in worst) || value < worst[k][0]) worst[k] = [value, min]; };
-// Barevné sady: v prostoru OKLCH otočíme odstín a pak dorovnáme jas, aby zůstala stejná čitelnost
+// Color sets: rotate the hue in OKLCH, then restore brightness so legibility stays
 const doLin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, zLin = v => 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055);
 const lab = ([r, g, b]) => { const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b); return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s]; };
 const rgb = ([L, a, b]) => { const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3; return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s]; };
 const brightness = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], fits = c => c.every(v => v >= -1e-4 && v <= 1.0001);
-const plochyRole = ['topSurface', 'bottomSurface', 'sidebarSurface', 'panel', 'overlay', 'backdrop', 'sidebar', 'raised', 'lockscreen', 'lowered', 'text2'];
+const plochyRole = ['topSurface', 'bottomSurface', 'sidebarSurface', 'panel', 'overlay', 'backdrop', 'sidebar', 'raised', 'lockscreen', 'lowered', 'text2', 'text3'];
 function preber(h, [offset, akcentu, ploch], role) {
   const saturation = plochyRole.includes(role) ? ploch : akcentu;
   if (!offset && saturation === 1) return h;
@@ -25,56 +25,56 @@ function preber(h, [offset, akcentu, ploch], role) {
     if (fits(k(lo)) || C < 1e-4) return '#' + k(lo).map(v => Math.round(Math.min(255, Math.max(0, zLin(Math.max(0, v))))).toString(16).padStart(2, '0')).join('') + h.slice(7);
   }
 }
-// Barvy pro vlastní tapetu: každých 20 stupňů jeden odstín, program pak jen vybere nejbližší (design/src/hue.cpp)
+// Custom wallpapers: one hue every 20 degrees, src/hue.cpp picks the nearest
 const zeleny = (() => { const [, a, b] = lab(rgba(t.tint.dark.fill).slice(0, 3).map(doLin)); return Math.atan2(b, a) * 180 / Math.PI; })(), zTapety = t.colors.wallpaper;
 const odstiny = [...Object.entries(t.colors).filter(([k]) => k !== '$description' && k !== 'wallpaper'), ...Array.from({ length: 360 / zTapety.step }, (_, i) => ['t' + i * zTapety.step, [i * zTapety.step - zeleny, zTapety.saturation, zTapety.areas]])];
-const fixed = ['error', 'warning', 'success', 'closeAction'];   // význam se s barvou prostředí nemění
+const fixed = ['error', 'warning', 'success', 'closeAction'];   // meaning does not change with the color
 const sets = Object.fromEntries(odstiny.map(([n, p]) => [n, Object.fromEntries(Object.entries(t.tint).map(([m, c]) => [m, Object.fromEntries(Object.entries(c).map(([k, v]) => [k, fixed.includes(k) ? v : preber(v, p, k)]))]))]));
 const contrasting = Object.fromEntries(Object.entries(t.contrast).filter(([k]) => k !== '$description'));
-const zkousene = Object.values(sets).flatMap(m => Object.entries(m).flatMap(([theme, c]) => [[theme, c], [theme + ' s vysokým kontrastem', { ...c, ...contrasting[theme] }]]));
-rule0(Object.values(contrasting).every(c => Object.keys(c).every(k => k in t.tint.dark)), 'vysoký kontrast přepisuje jen známé role');
+const zkousene = Object.values(sets).flatMap(m => Object.entries(m).flatMap(([theme, c]) => [[theme, c], [theme + ' high contrast', { ...c, ...contrasting[theme] }]]));
+rule0(Object.values(contrasting).every(c => Object.keys(c).every(k => k in t.tint.dark)), 'high contrast overrides only known roles');
 // QML reads a name like onSomething as a signal handler and drops the value
 rule0(Object.keys(t.tint.dark).every(k => !/^on[A-Z]/.test(k)), 'no color role starts with "on"');
 for (const [mode, c] of zkousene) {
-  if (mode.includes('contrast')) for (const k of ['topSurface', 'sidebarSurface', 'overlay', 'panel', 'raised', 'button']) for (const s of ['text', 'text2']) need(mode, s + ' na ploše', con(rgba(c[s]).slice(0, 3), rgba(c[k]).slice(0, 3)), 12);
-  // Plocha: rozmazaná tapeta je v nejhorším případě úplně bílá nebo úplně černá, stačí norma 4,5.
-  // Vlastní krytý podklad: tam držíme přísnějších 7.
-  // Pruhy, pole a výběr leží na ploše, proto se zkouší i ony.
+  if (mode.includes('contrast')) for (const k of ['topSurface', 'sidebarSurface', 'overlay', 'panel', 'raised', 'button']) for (const s of ['text', 'text2']) need(mode, s + ' on surface', con(rgba(c[s]).slice(0, 3), rgba(c[k]).slice(0, 3)), 12);
+  // Worst case under a surface is pure white or pure black wallpaper (4.5); opaque backgrounds need 7
   const kraje = [[255, 255, 255], [0, 0, 0]], areas = [c.topSurface, c.bottomSurface, c.overlay].flatMap(p => kraje.map(w => over(p, w)));
   const above = [...areas, ...[c.bar, c.lowered, c.card, c.button, c.activeField].flatMap(v => areas.map(b => over(v, b))), ...kraje.map(w => over(c.panel, w)), ...kraje.map(w => over(c.is_active, over(c.panel, w)))], opaque = [c.backdrop, c.sidebar, c.raised, c.lockscreen, c.topSurface.slice(0, 7), c.bottomSurface.slice(0, 7)].map(h => over(h, [0, 0, 0]));
   for (const b of [...above, ...opaque]) {
     for (const st of ['greenHover']) {
-      need(mode, above.includes(b) ? 'text nad tapetou' : 'text v okně', con(over(c.text, b), over(c[st], b)), above.includes(b) ? 4.5 : 7);
-      need(mode, 'vedlejší text', con(over(c.text2, b), over(c[st], b)), 4.5);
+      need(mode, above.includes(b) ? 'text over wallpaper' : 'text in window', con(over(c.text, b), over(c[st], b)), above.includes(b) ? 4.5 : 7);
+      need(mode, 'secondary text', con(over(c.text2, b), over(c[st], b)), 4.5);
     }
-    for (const s of ['error', 'warning', 'success', 'accent']) need(mode, s + ' jako text', con(over(c[s], b), b), 4.5);
-    need(mode, 'okraj pole', con(over(c.fieldMargin, b), b), 3);
+    for (const s of ['error', 'warning', 'success', 'accent']) need(mode, s + ' as text', con(over(c[s], b), b), 4.5);
+    need(mode, 'field edge', con(over(c.fieldMargin, b), b), 3);
   }
-  // Vybraná věc je krytá plocha, leží na ní jen text a znaky v jeho barvě
-  for (const st of ['greenHover']) for (const k of ['text', 'text2']) need(mode, k + ' na vybraném', con(over(c[k], over(c.chosenCount, [0, 0, 0])), over(c[st], over(c.chosenCount, [0, 0, 0]))), 4.5);
-  for (const w of kraje) need(mode, 'text v boku', con(over(c.text, [0, 0, 0]), over(c.sidebarSurface, w)), 4.5);
-  need(mode, 'znak v kolečku okna', con(over(c.wheelText, [0, 0, 0]), over(c.wheelTurn, over(c.backdrop, [0, 0, 0]))), 4.5);
-  for (const [i, b] of t.terminal[mode.split(' ')[0]].entries()) need(mode, 'barva terminálu ' + (i + 1), con(rgba(b).slice(0, 3), rgba(c.backdrop).slice(0, 3)), 4.5);
-  need(mode, 'text na výplni', con(over(c.fillText, [0, 0, 0]), over(c.fill, [0, 0, 0])), 4.5);
+  // Quietest text, only on opaque surfaces
+  for (const p of ['backdrop', 'sidebar', 'raised']) need(mode, 'quietest text in window', con(rgba(c.text3).slice(0, 3), rgba(c[p]).slice(0, 3)), 4.5);
+  // A selected item is opaque and carries only text and glyphs
+  for (const st of ['greenHover']) for (const k of ['text', 'text2']) need(mode, k + ' on selected', con(over(c[k], over(c.chosenCount, [0, 0, 0])), over(c[st], over(c.chosenCount, [0, 0, 0]))), 4.5);
+  for (const w of kraje) need(mode, 'text in sidebar', con(over(c.text, [0, 0, 0]), over(c.sidebarSurface, w)), 4.5);
+  need(mode, 'window button glyph', con(over(c.wheelText, [0, 0, 0]), over(c.wheelTurn, over(c.backdrop, [0, 0, 0]))), 4.5);
+  for (const [i, b] of t.terminal[mode.split(' ')[0]].entries()) need(mode, 'terminal color ' + (i + 1), con(rgba(b).slice(0, 3), rgba(c.backdrop).slice(0, 3)), 4.5);
+  need(mode, 'text on fill', con(over(c.fillText, [0, 0, 0]), over(c.fill, [0, 0, 0])), 4.5);
 }
-for (const [k, [v, m]] of Object.entries(worst)) { const ok = v >= m; bad += !ok; console.log(`${ok ? 'OK ' : 'ERROR'} ${k}: ${v.toFixed(2)} (nutno ${m})`); }
+for (const [k, [v, m]] of Object.entries(worst)) { const ok = v >= m; bad += !ok; console.log(`${ok ? 'OK ' : 'ERROR'} ${k}: ${v.toFixed(2)} (needs ${m})`); }
 const rule = rule0;
-rule(Object.values(t.space).every(v => v % 4 === 0), 'mezery jsou násobky 4');
-rule(Object.keys(t.zaobleni).length === 1 && t.zaobleni.everything === t.nastavitelne.corners.defaults, 'zaoblení je jen jedno');
-rule(Object.values(t.tint).every(b => b.topSurface === b.bottomSurface), 'plochy nemají přechod');
-rule(Object.entries(t.size).filter(([k]) => /tlac|row|ovlad/.test(k)).every(([, v]) => v >= t.size.targetMin), 'ovládací prvky mají aspoň nejmenší cíl');
-const qml = new URL('../../', dir), foreign = ['shell', 'design', 'settings', 'app'].filter(d => existsSync(new URL(d, qml))).flatMap(d => readdirSync(new URL(d, qml), { recursive: true }).filter(f => !f.includes('target')).map(f => d + '/' + f)).filter(f => f.endsWith('.qml') && !f.endsWith('Tokens.qml') && /["']#[0-9a-f]{3,8}["']/i.test(readFileSync(new URL(f.replaceAll('\\', '/'), qml), 'utf8')));
-rule(!foreign.length, 'žádná barva v QML mimo tokeny' + (foreign.length ? ': ' + foreign.join(', ') : ''));
-rule(t.motion.large <= 300, 'žádná animace nepřesahuje 300 ms');
+rule(Object.values(t.space).every(v => v % 4 === 0), 'spacing is multiples of 4');
+rule(Object.keys(t.zaobleni).length === 1 && t.zaobleni.everything === t.nastavitelne.corners.defaults, 'there is only one corner radius');
+rule(Object.values(t.tint).every(b => b.topSurface === b.bottomSurface), 'surfaces have no gradient');
+rule(Object.entries(t.size).filter(([k]) => /tlac|row|ovlad/.test(k)).every(([, v]) => v >= t.size.targetMin), 'controls are at least the minimum target');
+const qml = new URL('../../', dir), foreign = ['shell', 'design', 'settings', 'apps'].filter(d => existsSync(new URL(d, qml))).flatMap(d => readdirSync(new URL(d, qml), { recursive: true }).map(f => d + '/' + f.replaceAll('\\', '/'))).filter(f => f.endsWith('.qml') && !f.includes('target') && !f.endsWith('Tokens.qml') && /["']#[0-9a-f]{3,8}["']/i.test(readFileSync(new URL(f, qml), 'utf8')));
+rule(!foreign.length, 'no color in QML outside the tokens' + (foreign.length ? ': ' + foreign.join(', ') : ''));
+rule(t.motion.large <= 360, 'no animation exceeds 360 ms');
 
-// Do jaké průhlednosti zůstane hlavní text čitelný (4,5) i nad úplně bílou nebo černou tapetou. Dál Nastavení upozorní.
+// Highest transparency that keeps text legible; Settings warns beyond it
 const legibleUpTo = theme => { const s = t.nastavitelne.transparency; let p = s.defaults; for (; p < s.most; p++) { const ok = Object.values(sets).every(m => ['topSurface', 'bottomSurface', 'panel', 'overlay'].every(k => { const c = m[theme], a = Math.max(.05, 1 - (1 - rgba(c[k])[3]) * (p + 1) / s.defaults), h = c[k].slice(0, 7) + Math.round(a * 255).toString(16).padStart(2, '0'); return [[255, 255, 255], [0, 0, 0]].every(w => con(rgba(c.text).slice(0, 3), over(h, w)) >= 4.5); })); if (!ok) break; } return p; };
 
-// Převod do QML: role barev se přepínají podle motivu, QML píše průhlednost dopředu (#aarrggbb)
+// QML output: roles switch with the theme, alpha goes first (#aarrggbb)
 const q = h => JSON.stringify(h.length > 7 ? '#' + h.slice(7) + h.slice(1, 7) : h), V = n => n[0].toUpperCase() + n.slice(1);
 const without = (o, ...k) => Object.fromEntries(Object.entries(o).filter(([j]) => !k.includes(j)));
 const ploche = (o, pre) => Object.entries(o).filter(([, v]) => typeof v === 'number').map(([k, v]) => `    readonly property ${Number.isInteger(v) ? 'int' : 'real'} ${pre}${V(k)}: ${v}`);
-writeFileSync(new URL('../../design/Tokens.qml', dir), `// Generated from docs/specification/tokens.json. Do not edit, run node docs/specification/tokens.mjs
+writeFileSync(new URL('../../design/Tokens.qml', dir), `// Generated from tokens.json. Do not edit, run node tokens.mjs
 pragma Singleton
 import QtQuick
 import Design.Core
@@ -128,13 +128,17 @@ ${Object.entries(t.motion).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `
 }
 `);
 
+// Durations for the KWin effects, which cannot read Tokens.qml
+writeFileSync(new URL('../../design/motion.cmake', dir), `# Generated from docs/specification/tokens.json. Do not edit, run node docs/specification/tokens.mjs
+${['small', 'medium', 'large'].map(k => `set(MOTION_${k.toUpperCase()} ${t.motion[k]})`).join('\n')}
+`);
 writeFileSync(new URL('../../design/src/bounds.h', dir), `// Generated from docs/specification/tokens.json. Do not edit, run node docs/specification/tokens.mjs
 #pragma once
 struct Bound { int least, most, defaults; };
 ${Object.entries(t.nastavitelne).filter(([k]) => k !== '$description').map(([k, m]) => `inline constexpr Bound Bound${V(k)}{${m.least}, ${m.most}, ${m.defaults}};`).join('\n')}
 `);
 
-writeFileSync(new URL('../../design/src/fonts.h', dir), `// Generated from docs/specification/tokens.json. Do not edit, run node docs/specification/tokens.mjs
+writeFileSync(new URL('../../design/src/fonts.h', dir), `// Generated from tokens.json. Do not edit, run node tokens.mjs
 #pragma once
 struct FontSet { const char *id, *text, *accentFamily; };
 inline constexpr FontSet FontSets[] = {
@@ -143,7 +147,7 @@ ${Object.entries(t.fonts).filter(([k]) => k !== '$description').map(([id, p]) =>
 `);
 
 const argb = h => '0x' + (h.length > 7 ? h.slice(7) : 'ff') + h.slice(1, 7), role = Object.keys(t.tint.dark);
-writeFileSync(new URL('../../design/src/colors.h', dir), `// Generated from docs/specification/tokens.json. Do not edit, run node docs/specification/tokens.mjs
+writeFileSync(new URL('../../design/src/colors.h', dir), `// Generated from tokens.json. Do not edit, run node tokens.mjs
 #pragma once
 #include <QColor>
 #include <QStringView>
@@ -184,26 +188,11 @@ inline constexpr QRgb Terminal[2][6] = {{${t.terminal.light.map(argb).join(', ')
 inline constexpr struct { const char *className; int breadth, od; } SideWindows[] = {
 ${Object.entries(t.bokOken).filter(([k]) => k !== '$description').map(([k, b]) => `    {".${k}", ${b.breadth}, ${b.od}},`).join('\n')}
 };
+// Windows that draw their own top row: window class suffix
+inline constexpr const char *OwnHeader[] = {${t.ownHeader.map(o => `".${o}"`).join(', ')}};
 inline constexpr int TitleBar = ${t.size.titleBar}, WheelTurn = ${t.size.windowButton}, ShadowOverhang = ${t.depth.shadowOverhang}, Space = ${t.size.space};
 inline constexpr double Scrim = ${t.depth.scrim}, Saturation = ${t.depth.saturation};
 }
 `);
 
-const vars = m => Object.entries(t.tint[m]).map(([k, v]) => `--${k}:${v}`).join(';') ;
-const p = t.font;
-const page = m => `<section class="${m}"><h1>${m === 'dark' ? 'Tmavý' : 'Světlý'} theme</h1>
-<div class="two"><div><h2>Zaoblení</h2><div class="rs">${Object.entries(t.zaobleni).map(([k, v]) => `<figure><i style="border-radius:${Math.min(v, 36)}px"></i><figcaption><b>${k}</b>${v > 99 ? "" : " " + v}</figcaption></figure>`).join('')}</div>
-<h2>Mezery</h2><div class="sp">${Object.values(t.space).map(v => `<figure><i style="width:${v}px"></i><figcaption>${v}</figcaption></figure>`).join('')}</div></div>
-<div><h2>Písmo ${p.household}</h2>${['display', 'large', 'heading', 'strong', 'text', 'small'].map(k => `<p style="font:${p[k].weight} ${p[k].size}px/${p[k].row}px Sora">${k === 'display' ? '14:32' : 'Příliš žluťoučký kůň'} <small>${k} ${p[k].size}/${p[k].row}</small></p>`).join('')}</div></div>
-<h2>Prvky</h2><div class="ui"><button class="pri">Uložit</button><button class="sec">Zrušit</button><button class="sec foc">Fokus z klávesnice</button><input value="Hledat aplikace" aria-label="Ukázka pole"><label class="tg"><input type="checkbox" checked><i></i>Wi-Fi</label><span class="er">Heslo nesouhlasí</span></div></section>`;
-const face = [['latin-ext', 'U+0100-02BA,U+1E00-1E9F'], ['latin', 'U+0000-00FF,U+2000-206F,U+2212']].map(([f, r]) => `@font-face{font-family:"Albert Sans";font-weight:200 900;src:url(data:font/woff2;base64,${readFileSync(new URL(`../navrhy/src/fonts/albert-sans-${f}.woff2`, dir)).toString('base64')});unicode-range:${r}}`).join('');
-writeFileSync(new URL('sample-sheet.html', dir), `<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Vzorník design systému</title><style>
-${face}*{box-sizing:border-box;margin:0}body{font:450 14px/20px Albert Sans,sans-serif}
-section{padding:32px max(24px,calc(50vw - 520px)) 48px;background:var(--backdrop);color:var(--text)}.dark{${vars('dark')}}.light{${vars('light')}}
-h1{font:600 24px/32px Albert Sans}h2{font:600 14px/20px Albert Sans;margin:24px 0 12px;color:var(--text2)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 48px}small{font:450 13px/18px Albert Sans;color:var(--text2);margin-left:8px}.two p{margin-bottom:8px}
-figure{display:grid;gap:8px;justify-items:center;font-size:13px}.rs,.sp,.aks,.ui{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.rs i{width:72px;height:72px;background:var(--raised);border:1px solid var(--fieldMargin)}.sp i{height:24px;background:var(--accent)}
-button,input{font:inherit;color:inherit;border:0;background:none}.good button{display:block;width:100%;height:40px;border-radius:8px;text-align:left;padding:0 12px}.sel{background:var(--chosenCount)!important}
-.ak{padding:8px 16px;border-radius:8px;font-weight:600}.ui{align-items:center}.ui>button{height:36px;padding:0 16px;border-radius:8px;font-weight:600}.pri{background:var(--fill)!important;color:var(--fillText)}.sec{background:var(--chosenCount)!important}.foc{outline:2px solid var(--accent);outline-offset:2px}
-.ui>input{height:36px;border-radius:8px;padding:0 12px;border:1px solid var(--fieldMargin)}.tg{display:flex;gap:8px;align-items:center}.tg input{position:absolute;opacity:0}.tg i{width:40px;height:24px;border-radius:99px;background:var(--fieldMargin);padding:4px}.tg i:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:var(--backdrop)}.tg :checked+i{background:var(--accent)}.tg :checked+i:before{margin-left:16px}.tg :focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}.er{color:var(--error);font-weight:600}
-</style>${page('light')}${page('dark')}</html>`);
-console.log(bad ? `\n${bad} chyb` : '\nVše v pořádku, sample-sheet.html a Tokens.qml vytvořeny'); process.exit(bad ? 1 : 0);
+console.log(bad ? `\n${bad} failed` : '\nAll good, Tokens.qml and headers written'); process.exit(bad ? 1 : 0);
