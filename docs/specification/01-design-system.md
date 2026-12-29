@@ -1,8 +1,6 @@
 # 1. Design system
 
-Values live only in [tokens.json](tokens.json). Here are the rules for using them. Sample sheet to look through: [sample-sheet.html](sample-sheet.html).
-Approved look: [hloubka-2](../navrhy/2026-12-24-hloubka-2/) (approved 24. 12. 2026, older designs no longer apply).
-Check, sample sheet and conversion to code (`vzhled/Tokeny.qml`): `node docs/specification/tokens.mjs`.
+The design system lives in [Leven-OS/design](https://github.com/Leven-OS/design): rules in its `docs/`, values in its `tokens.json`, shared elements in `components/`, runnable examples in `examples/`. This page keeps the short version; where the two differ, the design repository wins.
 
 ## Principles
 
@@ -94,20 +92,7 @@ Window surfaces, strips and cards are almost neutral (only a tint of the hue). T
 
 ## Motion
 
-| Token | ms | Use |
-|---|---|---|
-| `ihned` | 80 | hover, press |
-| `male` | 140 | switch, closing anything |
-| `stredni` | 200 | notifications, small shifts |
-| `velke` | 240 | opening the menu, quick settings and side panel |
-
-- Menu, quick settings and side panel **grow out from the edge where their button is** (at most 180 px, `vyjeti`). The content travels with them, nothing scales down, text stays sharp. `Plocha` can do this (`otevrena`, `zprava`).
-- A window **glides** to its new place in 220 ms: maximizing, snapping to an edge, layouts. A KWin effect does this (`shell/kwin/pohyb`), because the original one was broken by our gaps. What a person drags with the mouse is under their hand at once.
-- Small things appear with a 12 px shift and a fade. Closing is always shorter than opening.
-- An animation can be interrupted at any time and controls do not wait for it. Typing into search works at once, not only after the menu has opened.
-- Nothing uses springs or bounce. Nothing moves by itself.
-- **Reduce motion:** our elements only fade in 80 ms, the shift disappears. Windows of all programs move instantly.
-- The surroundings of an open menu are not darkened. It was tried, the content under it just turns gray. The layer is separated by a lighter surface and a brighter edge.
+Motion only explains where something came from or went. One curve (`moveCurve`) and three times, 160 / 260 / 360 ms, for the whole system (owner, 27. 12. 2026); nothing springs, nothing moves by itself, reduced motion removes all travel. Full rules: [design, motion](https://github.com/Leven-OS/design/blob/main/docs/03-motion.md).
 
 ## Icons
 
