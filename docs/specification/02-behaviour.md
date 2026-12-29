@@ -34,10 +34,11 @@ Panel at the bottom: menu, pinned and running apps, a gap, the Shelf, status, cl
 ## Windows (P1)
 
 - Three buttons on the right: Hide, Maximize (Restore) and Close. Close turns red only on hover. Right click on Maximize or Super+Z opens the Layouts menu.
-- **Layout bar:** while a window is being dragged it peeks out at the top center, and near the top edge it expands into six layouts. Dropping onto a spot places the window and fills in the rest the same way the menu does. It can be turned off, as can snapping to edges.
-- **Layouts** offers full screen, halves, two thirds and a third, thirds, a half and two quarters, quarters. Choosing a spot places the window and fills the rest with the most recently used visible windows, hidden ones stay hidden. Under the grid are "Hide to panel" and, for a snapped window, "Floating window". The boundary between windows can be dragged.
+- **Layout bar:** while a window is being dragged it peeks out at the top center, and near the top edge it expands into six layouts. Dropping onto a spot places the window and offers the rest the same way the menu does. It can be turned off, as can snapping to edges.
+- **Layouts** offers full screen, halves, two thirds and a third, thirds, a half and two quarters, quarters. Choosing a spot places the window; the free parts are then offered as below. Under the grid are "Hide to panel" and, for a snapped window, "Floating window". The boundary between windows can be dragged.
 - Gaps around maximized and snapped windows follow the "With gaps" or "Without gaps" mode, see [1](01-design-system.md).
 - Double-click on the title bar maximizes. Dragging to an edge snaps to a half, into a corner to a quarter, to the top to full screen. Before release it is visible where the window will land.
+- **Offer of other windows** (owner 28. 12., as in Windows 11): after a window snaps (edge, keys, layout bar or menu), the free part shows the other windows with live pictures, hidden ones too. A click puts the window there and the next free part is offered. Escape or a click elsewhere leaves everything as it is; nothing moves without a choice. A system shortcut (Super, Alt) closes the offer so that it acts on the snapped window. With no other window, or when the other part is already taken, nothing is offered. It can be switched off in Settings > Windows and spacing.
 - Two snapped windows share a boundary, dragging it resizes both.
 - The first window opens in the center, each further one a bit lower and to the right of the last one, and never covers another window's title bar completely if there is room on the screen. A dialog stays with its window.
 - A window that wants attention does not take focus. Its icon gets an accent dot.
@@ -51,7 +52,7 @@ Panel at the bottom: menu, pinned and running apps, a gap, the Shelf, status, cl
   - **Calendar:** clock, month, the next event and below them notifications.
   - **Player:** cover art, controls, volume, sound output, the next tracks in the queue if the app offers them.
   - **Shelf:** shelved files and copied texts.
-- Each part has its own button in the bottom panel that opens it directly. A second click, Escape or a click on the desktop closes the panel.
+- Each part has its own button in the bottom panel that opens it directly. A second click, Escape or a click on the desktop closes the panel. The Shelf stays open while a file is fetched from another window, so it can be dragged in.
 - The player button is in the bottom panel only when something is playing.
 - A file can be dragged onto the Shelf button: the panel opens on it.
 - **Quick settings** (network, Bluetooth, sound, brightness) is a separate small card by its icons. Only one of the two is ever open.
@@ -98,10 +99,13 @@ Shortcuts can be changed. Settings names a collision and offers a swap.
 
 - Shortcuts in a grid, movable between monitors too, several at once by selection. The desktop shows the Desktop folder, there is no second truth.
 - An icon is never lost: at a lower resolution they rearrange and after returning they go back to their places.
-- Right click: New, Paste, Add widget, Change wallpaper, Arrange.
-- P1 widgets: Clock, Weather, Note, Calendar. P2: Player, Device battery, Photo. Fixed sizes: small 168×168, wide 352×168, large 352×352 (gap 16).
-- Done so far: icons (rubber-band selection, moving along the grid, renaming with F2, trash, clipboard, putting onto the Shelf) and the widgets Clock, Calendar, Note. They are added from the right-click menu, and can be moved and removed only after choosing Edit widgets. The gallery and Weather not yet.
-- A widget is added from a gallery with a preview, dragged by its whole surface, removed with a cross in edit mode. It does not move by accident.
+- Right click: New, Paste, Add widget, Change wallpaper, Arrange. It works in every state: a menu left open closes when another window is used, and a right click elsewhere moves it there at once.
+- Widgets sit on the same grid as the icons, each over a block of cells (owner, 2026-12-28): Clock and Note 3×2, Calendar 3×3. Never a free position, never over an icon or another widget. P1: Clock, Weather, Note, Calendar. P2: Player, Device battery, Photo.
+- A widget behaves like an icon: it is dragged straight away (no edit mode), snaps to the nearest free block and is removed from its right-click menu. In a note the first click starts writing; while writing, dragging selects text.
+- On a smaller screen a widget that does not fit moves for the time being and returns on the larger one. New widgets go to the free block nearest the top right.
+- Drags, as in Windows 11: icons over the grid; onto a folder (same disk moves, another copies, Ctrl copies); onto a program shortcut (opens there); between the desktop and Files, landing where dropped; a program from the menu onto the desktop (shortcut) or the panel (pin); pinned programs within the menu and icons on the panel (reorder); a shortcut onto the panel (pin); a folder onto the free part of the Files sidebar (pins it there, right click unpins; the list is the one GTK file dialogs read); files held over a panel icon (its window comes up); files and texts onto the Shelf.
+- **Every display has a desktop:** right click, selection and drops work on all of them, icons and widgets stay on the display they were put on. New files appear on the main display; icons of an unplugged display move there and return with it.
+- Done so far: the above with Clock, Calendar, Note, added from the right-click menu. The gallery with previews and Weather not yet.
 - Weather needs the internet: it asks for a city, it does not secretly determine the location.
 
 ## Shelf (P1 basics, P2 devices)
@@ -136,7 +140,7 @@ Our own app, ten sections: Overview, Internet, Devices, Display and sound, Appea
 - Two levels: common options on the page, complex ones (VPN, proxy, font, transparency, windows, panel) only after clicking a row with an arrow that shows the current value. At the top of the page is a card with the most important status. Test: if a screen has more than seven common options, something belongs a level down.
 - A change applies immediately, without an Apply button. What could black out the screen reverts by itself after 15 s.
 - Every screen has "Vrátit výchozí" (Restore defaults) and every option can be found from the main menu.
-- **Appearance:** theme, color, transparency, blur, wallpaper. **Windows:** with or without gaps, corner radius, reduce motion, snapping, layout bar. **Panel and menu:** shape, size, hiding, date and seconds in the clock, most frequent apps. **Sound:** volume and output. **Display:** night light, size of text and controls 100 to 200 %, only sizes at which the menu fits are offered. KWin remembers it for each screen separately.
+- **Appearance:** theme, color, transparency, blur, wallpaper. **Windows:** with or without gaps, corner radius, reduce motion, snapping, offer of other windows, layout bar. **Panel and menu:** shape, size, hiding, date and seconds in the clock, most frequent apps. **Sound:** volume and output. **Display:** night light, size of text and controls 100 to 200 %, only sizes at which the menu fits are offered. KWin remembers it for each screen separately.
 - "Vrátit výchozí vzhled" (Restore default appearance) restores the whole appearance, it does not touch pinned apps.
 - A second launch shows the already open window.
 - What P1 does not have yet opens Plasma's settings under the name "Pokročilé nastavení systému" (Advanced system settings). None of the ten test tasks leads there.

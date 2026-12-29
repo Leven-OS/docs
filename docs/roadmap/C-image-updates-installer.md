@@ -19,4 +19,4 @@ How to read and update the table: [README](README.md).
 | C8 | Way back to Windows | uninstalling returns the space and the Windows start | not started | waits: work | |
 | C9 | Repair from a USB stick | a person repairs a system that does not start without commands, documents stay | not started | waits: work | |
 | C10 | Factory reset | with documents kept and without | not started | waits: work | |
-| C11 | USB stick maker for Windows | a person on Windows makes the stick with one program | not started | waits: work | |
+| C11 | USB stick maker for Windows | a person on Windows makes the stick with one program | partial | waits: computer, owner | One program for Windows and Linux. On Linux it makes the stick, tried in a virtual machine; on Windows the writing is built but off until tried on a virtual Windows. Nothing is published yet |

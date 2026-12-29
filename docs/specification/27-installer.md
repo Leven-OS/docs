@@ -14,6 +14,24 @@ Design by the technical lead, 25. 12. 2026 (points C5 to C9 in the [roadmap](../
 - **Known gap:** starting Windows from our menu may ask for the key every time on a disk with BitLocker. Verify on real Windows, or start Windows through the computer's own boot menu.
 - Tests: `cargo test`, scenario `instalator` (clicking without disks), `nastroje/obraz/zkouska-instalace.sh` (virtual machine, power failure too). Results are in [STAV](../STAV.md).
 
+## Setup after booting from the flash drive (27. 12. 2026)
+- The owner's wish: a choice "Install" or "Try it first", installation full screen without the desktop (like Windows); inside the live desktop the same wizard stays a window. Replaces "a try-out system boots with one Install button" below. The look of the choice screen is approved.
+- `leven-installer --setup`, run by `/usr/lib/leven-installer/leven-setup-session` (its own KWin, then the desktop). Choice screen: language, accessibility (larger text, contrast), turn off.
+- The system starts in English with the US keyboard. Choosing Čeština brings the Czech keyboard unless another layout was picked. The live user is `leven`, shown as "Live session user" like on Ubuntu; the boot menu says Leven OS. As on Ubuntu and Fedora the live user has no password, administrator actions ask for nothing and the screen does not lock by itself; all of it is written at boot, so the installed system gets none of it.
+- The time zone and the holidays follow the choice made at installation. The live system runs in UTC; choosing Čeština offers Prague, otherwise the zone has to be picked.
+- **The image does not start it yet.** Research of what to ask: [research](../research/2026-12-27-installer-questions.md).
+
+The first run after installation also asks about automatic updates and offers taking over files from the old computer; both can be skipped.
+
+## Launcher for Windows and other Linux (28. 12. 2026)
+- One program, `launcher/` in `installer`, built as an exe and as a Flatpak. It uses the installer's own pages, wording and rules about disks (`helper/src/drives.rs`), nothing is copied.
+- It checks the computer, downloads the signed image and makes a flash drive. It never changes the disks of the computer.
+- Flash drives: only removable ones that are out of use; the beginning is written last; everything is read back and compared. Tried in a virtual machine from a Flatpak sandbox, the written drive started another machine with Secure Boot on.
+- It is an ordinary window with a title bar; only the setup booted from the flash drive is full screen.
+- **Off: writing the flash drive on Windows** (`LEVEN_WINDOWS_STICKS`), until it is tried on a virtual Windows.
+- **Off: restarting straight into the installer.** A safe return to the original system is not proven, on Windows least of all (BitLocker, boot order).
+- Nothing is published, so a normal build only checks the computer. Publishing needs an address, a signing key and, for Windows, a code signing certificate.
+
 ## How others do it
 | System | What installation asks | What only at first run | The reason we take |
 |---|---|---|---|
@@ -69,7 +87,7 @@ From the USB stick a try-out system boots with one Install button. On every scre
 
 | # | Visible right away | After clicking |
 |---|---|---|
-| 1 Language | language and keyboard (Czech prefilled), a field to try it | accessibility, time zone (otherwise Prague) |
+| 1 Language | language and keyboard (Czech prefilled), a field to try it | accessibility, time zone (Prague offered for Czech) |
 | 2 Where | the found systems and at most three cards: **Alongside Windows** (with a slider), **Instead of everything** (what will be erased), **Into free space** | another disk, partition details |
 | 3 Backup | "Do you have documents and photos elsewhere?", a link to the procedure from [13](13-moving-from-windows.md); without confirmation it does not go on | what exactly to copy |
 | 4 You | name and password | computer name, protect the disk by encryption |

@@ -22,8 +22,6 @@ A repository is something that has **its own version and can be replaced on its 
 
 The website and user guide get a repository once they exist. Zima Connect stays a separate library, `platform` uses it as third-party. LinuxHello is not moved, it is frozen and not wired in.
 
-**Public since 27. 12. 2026** (approved by the owner after a check of the code and history): every repository except `internal`. The plan below to keep them private until then is done.
-
 **Central repository** (approved by the owner on 26. 12., created the same day, private: https://github.com/Leven-OS/docs). Until the split: `CHANGES.md`, rules and tasks are created there, the specification is only copied there from this repository. After that: every change in any part is recorded in `docs/CHANGES.md` with a link to the pull request. The other repositories have only a short `AGENTS.md` (how to build and test, a link to the center). Task templates stay in `.github`. Procedure in [COLLABORATION.md](../COLLABORATION.md).
 
 ## How it holds together
@@ -51,12 +49,30 @@ The website and user guide get a repository once they exist. Zima Connect stays 
 - Whoever wants only a piece of `platform` lists it in `PLATFORM_CASTI`.
 - Where a button would lead into a part that is missing (Store → Settings, Settings → Store), it is not shown.
 
+**Done 29. 12. 2026:** development happens in the repositories. Each has its own `debian/` and a CI workflow (`.github`, `part.yml`) that builds, tests and, on a version tag, releases the packages. `platform` and `design` are pinned to tags in `cmake/parts.cmake`; `os` lists the version of every part in `versions.txt` and assembles the packages and the image.
+
+## Releasing
+From the bottom: tag `platform`, then `design` (its `parts.cmake` names the platform tag), then the parts, then update `os/versions.txt` and tag `os`.
+
+## Flatpak
+| App | Flatpak | Reason |
+|---|---|---|
+| Calculator | yes | needs no files and no system access |
+| Editor | yes | works on documents, with access to the files |
+| Photos | yes | works on pictures, with access to the files |
+| PDF | not yet | the Poppler library is not in the runtime and is not bundled yet |
+| Player | not yet | libmpv and codecs are not in the runtime and are not bundled yet |
+| Files | no | needs the whole disk, drives, trash and other apps |
+| Clock | no | alarms are rung by Leven Desktop, which cannot see a sandboxed app's data |
+| Calendar | no | the panel shows the same calendars |
+| Task Manager | no | a sandbox hides the processes |
+| Screenshot | no | needs direct access to the window manager |
+| Store | no | installs apps on the host |
+| Installer | no | writes to disks; the launcher for another computer does have a Flatpak |
+
 **Remaining:**
-- Pin the versions of `platform` and `design` to real tags, for now it says `main`. Fetching them from GitHub during a build needs access to the private repositories and has not been tried.
-- `.github` has the constitution only; contributing, security and code of conduct are not written.
-- Packages (`debian/`) are built from the whole project. After the split each repository has its own and `os` assembles them.
-- The list of what opens with what (`aplikace/CMakeLists.txt`) composes data of all apps → `os`.
-- Lock and sign-in compile pieces of the shell directly. All of it is in `desktop`, an internal library is enough.
+- `.github` has the constitution and the shared workflow; contributing, security and code of conduct are partly written.
+- The list of what opens with what now ships in `desktop` as a fixed file.
 - The shell says nothing after pressing the key for Screenshot or Task Manager when the app is not installed.
 - The description of messages between parts belongs in `platform`.
 - Clicking scenarios need several parts at once, they stay in `leven`.

@@ -12,7 +12,7 @@ What we stand on, where it comes from and who decides about a new version. A new
 ## For the future, not used yet
 | Project | For what | State | What must be met before it is enabled |
 |---|---|---|---|
-| **LinuxHello** `e508067` | finger, face, PIN and passkey in one | frozen in `cizi/linux-hello`, not built | independent security review, test on a real TPM and reader, Czech, administrator password window, the owner's consent |
+| **LinuxHello** `e508067` | finger, face, PIN and passkey in one | frozen in `cizi/linux-hello`, built as `leven-hello` (PIN only, not in the image) | independent security review, test on a real TPM and reader, Czech, administrator password window, the owner's consent |
 | Howdy | face recognition, used by LinuxHello | not stored | infrared camera for testing |
 
 ## In use: sign-in and passwords
@@ -32,10 +32,24 @@ What we stand on, where it comes from and who decides about a new version. A new
 | **Wine** `org.winehq.Wine` (LGPL) | programs from Windows, downloaded only with the first of them | from Flathub, stable branch, unverified author, fixes with the other apps; runs without the permissions it takes ([14](14-windows-programs.md)) |
 | `pelite`, `msi`, `ico` (Rust) | reading data from `.exe` and `.msi` in a sandbox | pinned, `aplikace/windows/cteni/Cargo.lock` |
 | Zima Connect, library `zima-connect-net` `802f585` (MPL-2.0) | connection with the phone, `platform/sluzby/zarizeni` | pinned to a commit in `Cargo.toml`, we approve a new version |
+| GVfs (`gvfs-backends`, `gvfs-fuse`) | network drives of online accounts over SMB, `platform/services/accounts` | from the system |
+| ZeroTier One 1.16.2, client only (MPL-2.0), our package `leven-zerotier-one` | reaching a ZimaOS server by its ID, joined and left only by `leven-zerotier` (administrator) | source of tag `1.16.2`, SHA-256 `2c607f57…57f0` in `tools/packages/zerotier.sh`; **we follow its security fixes ourselves**. In the image, service off. Finding peers uses ZeroTier's public root servers, run by the company |
+| `secret-service`, `ureq` (Rust, MIT or Apache-2.0) | passwords into the wallet, ZimaOS web API | pinned, `platform/services/accounts/Cargo.lock`; sees passwords, so a new version is read before it is taken |
 | Rust libraries (`cxx`, `image`, `lofty`, `ropey`, `regex`, `serde`, `rustix` and others) | app cores | pinned, `Cargo.lock` in each app |
 | WhiteSur, Fluent, Colloid, Tela | icon sets | pinned, `nastroje/ikony/sady.sh` |
 | Sora, Onest, Inter, Google Sans, Albert Sans, Instrument Sans, Red Hat Display | fonts | copies in `vzhled/pisma` with licence |
 | debhelper, mmdebstrap, xorriso, GRUB, QEMU, OVMF | building and testing packages and the image, QEMU is not in the system | from the system |
+
+## ZeroTier: our own package (28. 12. 2026)
+- **The maker's `.deb` may not be bundled.** It contains the network controller (`debian/rules` of tag 1.16.2 builds with `ZT_NONFREE=1` [1]), whose licence counts "incorporation of the Software into any paid or unpaid product, platform, distribution or service" as commercial use [2].
+- **Ours is built from the same source without the `nonfree/` folder:** it is deleted before building and three empty headers of our own stand in for its names. The script stops if controller paths are in the program. No single sign-on (it would need more Rust code).
+- Version and source hash are pinned in `tools/packages/zerotier.sh`; `tools/packages/build.sh` calls it.
+- **Releases must carry `zerotier-1.16.2-source.tar.gz`** (the script leaves it beside the packages), as the MPL asks.
+- The service is not enabled and a systemd preset keeps a first boot from enabling it.
+- Not checked with a lawyer: the maker's terms of service for its public root servers (no clause about bundled or self-built clients found), and use of the name ZeroTier in the package name.
+
+1. https://github.com/zerotier/ZeroTierOne/blob/1.16.2/debian/rules
+2. https://github.com/zerotier/ZeroTierOne/blob/1.16.2/nonfree/LICENSE.md
 
 ## Flatpak: where fixes come from (found out 25. 12. 2026)
 **They cannot be taken from Ubuntu.** Ubuntu 26.04 has Flatpak 1.16.6 from April and has released no fix since. Ubuntu's tracker [1] lists this year's bugs as "to be triaged" or "needed", some since August. Among them:

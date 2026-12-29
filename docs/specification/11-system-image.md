@@ -125,3 +125,7 @@ Read 24. 12. 2026. Where it says "summary", only the search result was read.
 12. https://github.com/systemd/mkosi/blob/main/mkosi/resources/man/mkosi.1.md
 13. https://info.identita.gov.cz/eop/InstalaceLinux.aspx
 14. https://canonical.com/legal/intellectual-property-policy (summary, read verbatim before quoting)
+
+## Building the image
+- `tools/image/build.sh` keeps the installed root before setup (`$WORK/base`) and puts changes into a layer over it. While the Ubuntu package list, the archive date and the dependencies of our packages stay the same, only our changed packages are installed. `NEW_BASE=1` installs everything again; use it for a release.
+- After a build `$WORK/root` is empty. The update tests need a plain root (`disk.sh`): build with `COPY_ROOT=1`.
