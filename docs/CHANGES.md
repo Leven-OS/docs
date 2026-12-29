@@ -2,6 +2,10 @@
 
 Newest first, one line per finished task: date, agent, parts touched, what changed, link to the pull request or commit.
 
+- 2026-12-30, Claude, desktop: the Shelf opens on the screen it is held on; widgets can be dragged between screens.
+- 2026-12-30, Claude, platform, desktop: LocalSend through the Zima Connect library.
+- 2026-12-30, Claude, design, desktop: Settings can close the Shelf on window switch; it stays open by default.
+- 2026-12-30, Claude, store: search shows apps already on the computer.
 - 2026-12-29, Claude, all: development moved to the separate repositories; each builds, packages and releases itself, `os` assembles the packages and the image from pinned tags ([versions.txt](https://github.com/Leven-OS/os/blob/main/versions.txt)).
 - 2026-12-29, Claude, all: the public repositories were brought up to date with version 26.12.5; test scenarios follow the new layout (platform#5, design#7, desktop#7, files#4, calendar#5, tasks#5, pdf#3, editor#3, store#3, installer#3, os#6, leven#7).
 - 2026-12-29, Claude, files, calendar, design: new look of Files and Calendar, with shared components and design guidelines.
