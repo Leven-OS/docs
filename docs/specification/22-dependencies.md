@@ -31,7 +31,7 @@ What we stand on, where it comes from and who decides about a new version. A new
 | **Flatpak and bubblewrap** | store and app sandbox | from the Flatpak maintainers' archive, reason below |
 | **Wine** `org.winehq.Wine` (LGPL) | programs from Windows, downloaded only with the first of them | from Flathub, stable branch, unverified author, fixes with the other apps; runs without the permissions it takes ([14](14-windows-programs.md)) |
 | `pelite`, `msi`, `ico` (Rust) | reading data from `.exe` and `.msi` in a sandbox | pinned, `aplikace/windows/cteni/Cargo.lock` |
-| Zima Connect, library `zima-connect-net` `802f585` (MPL-2.0) | connection with the phone, `platform/sluzby/zarizeni` | pinned to a commit in `Cargo.toml`, we approve a new version |
+| Zima Connect, library `zima-connect-net` `1da9858` (MPL-2.0) | connection with the phone, `platform/sluzby/zarizeni` | pinned to a commit in `Cargo.toml`, we approve a new version |
 | GVfs (`gvfs-backends`, `gvfs-fuse`) | network drives of online accounts over SMB, `platform/services/accounts` | from the system |
 | ZeroTier One 1.16.2, client only (MPL-2.0), our package `leven-zerotier-one` | reaching a ZimaOS server by its ID, joined and left only by `leven-zerotier` (administrator) | source of tag `1.16.2`, SHA-256 `2c607f57…57f0` in `tools/packages/zerotier.sh`; **we follow its security fixes ourselves**. In the image, service off. Finding peers uses ZeroTier's public root servers, run by the company |
 | `secret-service`, `ureq` (Rust, MIT or Apache-2.0) | passwords into the wallet, ZimaOS web API | pinned, `platform/services/accounts/Cargo.lock`; sees passwords, so a new version is read before it is taken |
