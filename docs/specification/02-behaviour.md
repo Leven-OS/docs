@@ -52,7 +52,7 @@ Panel at the bottom: menu, pinned and running apps, a gap, the Shelf, status, cl
   - **Calendar:** clock, month, the next event and below them notifications.
   - **Player:** cover art, controls, volume, sound output, the next tracks in the queue if the app offers them.
   - **Shelf:** shelved files and copied texts.
-- Each part has its own button in the bottom panel that opens it directly. A second click, Escape or a click on the desktop closes the panel. The Shelf stays open while a file is fetched from another window, so it can be dragged in.
+- Each part has its own button in the bottom panel that opens it directly. A second click, Escape or a click on the desktop closes the panel. The Shelf stays open while a file is fetched from another window, so it can be dragged in; a file held over its panel button opens it on that display.
 - The player button is in the bottom panel only when something is playing.
 - A file can be dragged onto the Shelf button: the panel opens on it.
 - **Quick settings** (network, Bluetooth, sound, brightness) is a separate small card by its icons. Only one of the two is ever open.
@@ -104,7 +104,7 @@ Shortcuts can be changed. Settings names a collision and offers a swap.
 - A widget behaves like an icon: it is dragged straight away (no edit mode), snaps to the nearest free block and is removed from its right-click menu. In a note the first click starts writing; while writing, dragging selects text.
 - On a smaller screen a widget that does not fit moves for the time being and returns on the larger one. New widgets go to the free block nearest the top right.
 - Drags, as in Windows 11: icons over the grid; onto a folder (same disk moves, another copies, Ctrl copies); onto a program shortcut (opens there); between the desktop and Files, landing where dropped; a program from the menu onto the desktop (shortcut) or the panel (pin); pinned programs within the menu and icons on the panel (reorder); a shortcut onto the panel (pin); a folder onto the free part of the Files sidebar (pins it there, right click unpins; the list is the one GTK file dialogs read); files held over a panel icon (its window comes up); files and texts onto the Shelf.
-- **Every display has a desktop:** right click, selection and drops work on all of them, icons and widgets stay on the display they were put on. New files appear on the main display; icons of an unplugged display move there and return with it.
+- **Every display has a desktop:** right click, selection and drops work on all of them, icons and widgets are dragged between them and stay where they were put. New files appear on the main display; icons of an unplugged display move there and return with it.
 - Done so far: the above with Clock, Calendar, Note, added from the right-click menu. The gallery with previews and Weather not yet.
 - Weather needs the internet: it asks for a city, it does not secretly determine the location.
 
