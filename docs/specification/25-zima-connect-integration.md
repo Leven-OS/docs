@@ -1,6 +1,6 @@
 # 25. Wiring in Zima Connect
 
-State: **the owner approved building on 25. 12. 2026. The service, adding a phone and receiving are built (S0 and S2 without the question "Whose is it?").** Preview: `docs/navrhy/2026-12-25-zima-connect/index.html`.
+State: **the owner approved building on 25. 12. 2026. The service, adding a phone and receiving are built (S0 and S2 without the question "Whose is it?"). "Everyone" with LocalSend is built, see part 7a.** Preview: `docs/navrhy/2026-12-25-zima-connect/index.html`.
 I read a large part of the network core and substantial parts of the desktop app in version 0.6.0, commit `802f585`, the server and Android only in the affected places. **I ran nothing**, line numbers apply to this commit. Paths without a folder are in `core/zima-connect-net/src/`.
 
 ## 1. Conclusion
@@ -181,6 +181,24 @@ A stranger's window waits 60 s and does not count down the remaining time, so as
 **Settings › Devices › Phone and sharing.** At the top the state and three choices, then the list of devices, Add phone. For a device: whose it is, what it may do (files and texts, notifications, ringing), Ring, Remove. Under the More row: where to save, copy texts automatically, LocalSend, Quick Share, name nearby, connection outside home too.
 
 **Notifications from the phone.** Off by default. They show like others, with the phone's name, only a count on the lock, and can be muted separately. As long as Zima Connect does not send their number, they cannot be deleted or replied to from the computer. Android 15 hides sensitive notifications from other apps [6].
+
+## 7a. "Everyone" as built (29. 12. 2026)
+
+**LocalSend is the library's** (`zima_connect_net::localsend`), used by `platform/services/devices/src/strangers.rs`; the window, tile, panel symbol and settings are ours. The library was fixed for it at commit `1da9858`: it presents the client certificate the official app (1.19.1) requires, limits requests (B6), writes a file aside and checks space (B7) and listens on nothing while hidden. The same library serves the Zima Connect apps, so they get the fixes too. The protocol is [LocalSend v2](https://github.com/localsend/protocol), checked against the source of the official app. Quick Share is unchanged, so its parts of B6 and B7 remain.
+
+- Off by default. The port (53317) is open only while "Everyone" is on; the choice lives in the runtime folder, so it ends with the session.
+- Nothing is written before "Yes". A file is written aside and renamed only when whole; size, count, name, time and connection limits; 100 MB of disk stays free.
+- The question, the panel symbol, the quick settings tile (Off · My devices · Everyone) and the row in Settings work as described above.
+- Tried: `tools/test-linux/trial-nearby.sh` (both directions against the official command line client on a private virtual network), `scenario-nearby.sh` (clicking).
+
+Not as designed yet:
+- Quick Share is not built, so there is no four-digit code.
+- There is no "Send to whom" window. Nearby devices are among the Shelf, clipboard and Calendar targets for as long as "Everyone" is on; the Shelf shows only the first two targets.
+- No card with progress and Cancel for receiving; outgoing has the card.
+- Under Do not disturb and full screen the refusal note appears after the 60 s, not at once.
+- The warning naming the public network is missing; the text in Settings says that anyone on the same network sees the computer.
+- The firewall ports are opened by the existing helper when the ports change, not for 10 minutes at a time: after a crash of the service they stay allowed until the next change.
+- The tile has no "Send file" entry.
 
 ## 8. Security and privacy
 
