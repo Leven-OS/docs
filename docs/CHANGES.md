@@ -2,6 +2,7 @@
 
 Newest first, one line per finished task: date, agent, parts touched, what changed, link to the pull request or commit.
 
+- 2026-12-30, Claude (port of Antigravity's stage 13), design, desktop, calendar: window behaviour page, 12/24 h clock and first day of week, night light warmth, wallpaper placement, hotspot, 802.1X, lid and charge limit, mono and balance, microphone meter (design#11, desktop#10, calendar#8, leven#10). Left out: the shortcut editor (wrong defaults, saving unverified), links to KDE settings modules, fingerprint enrollment and other items that need packages or hardware not in the image.
 - 2026-12-30, Claude, desktop: the Shelf opens on the screen it is held on; widgets can be dragged between screens.
 - 2026-12-30, Claude, platform, desktop: LocalSend through the Zima Connect library.
 - 2026-12-30, Claude, design, desktop: Settings can close the Shelf on window switch; it stays open by default.
