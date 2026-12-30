@@ -20,7 +20,7 @@ A repository is something that has **its own version and can be replaced on its 
 | – | `docs` | **central place**: `AGENTS.md`, collaboration, specification, tasks across parts, change overview `CHANGES.md`, known bugs | `AGENTS.md`, `docs/COLLABORATION.md`, `docs/CHANGES.md`, `docs/specification`, parts of `docs/STAV.md` |
 | – | `internal` (always private) | decisions and quotes, plan, designs | the rest of `docs`, `CLAUDE.md`, `.claude` |
 
-The website and user guide get a repository once they exist. Zima Connect stays a separate library, `platform` uses it as third-party. LinuxHello is not moved, it is frozen and not wired in.
+The website and user guide get a repository once they exist. Leven Connect stays a separate library, `platform` uses it as third-party. LinuxHello is not moved, it is frozen and not wired in.
 
 **Central repository** (approved by the owner on 26. 12., created the same day, private: https://github.com/Leven-OS/docs). Until the split: `CHANGES.md`, rules and tasks are created there, the specification is only copied there from this repository. After that: every change in any part is recorded in `docs/CHANGES.md` with a link to the pull request. The other repositories have only a short `AGENTS.md` (how to build and test, a link to the center). Task templates stay in `.github`. Procedure in [COLLABORATION.md](../COLLABORATION.md).
 

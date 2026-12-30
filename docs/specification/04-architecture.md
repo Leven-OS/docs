@@ -14,7 +14,7 @@ The current Plasma is already 6.8. We stay on 6.6, because it has paid maintenan
 | Window decoration | title bar and buttons | our plugin for KWin | C++ |
 | Lock | lock screen | our look, sign-in handled by KDE | QML |
 | Settings | nine sections | our separate app | QML, C++ |
-| Devices | service on top of Zima Connect | ours, a separate process | Rust |
+| Devices | service on top of Leven Connect | ours, a separate process | Rust |
 | Network, sound, Bluetooth, printing, power | | NetworkManager, PipeWire, BlueZ, CUPS, PowerDevil | |
 
 ### The shell is a separate program (approved by the owner on 23. 12. 2026)
@@ -30,7 +30,7 @@ The `shell/` folder is its own program on top of KWin, it does not run inside `p
 2. As few processes as possible. A new service only when its crash would otherwise take down the panel.
 3. The shell never waits for the network, disk or a service. Everything asynchronous, with an empty state.
 4. The look reads only tokens. The build creates a QML file from `tokens.json`. A color or number outside it does not pass the check.
-5. The shell knows only its own interfaces (`Zarizeni`, `Hledani`, `Okna`), not KDE or Zima Connect directly. Replacing the base then does not touch the look.
+5. The shell knows only its own interfaces (`Zarizeni`, `Hledani`, `Okna`), not KDE or Leven Connect directly. Replacing the base then does not touch the look.
 6. Third-party Plasma widgets do not run. Inside the panel they could bring it down.
 
 ## Crashes and recovery
@@ -90,7 +90,7 @@ testy/
 docs/
 ```
 
-One repository for the desktop environment. Zima Connect stays separate, because it also lives on Windows and Android.
+One repository for the desktop environment. Leven Connect stays separate, because it also lives on Windows and Android.
 
 ## What the prototype must confirm
 

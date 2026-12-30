@@ -1,4 +1,4 @@
-# 5. Zima Connect: code analysis and integration
+# 5. Leven Connect: code analysis and integration
 
 State as of 23. 12. 2026, version 0.5.5, commit `b037859`. I read the core, the server, the desktop app and part of the Android app. **I ran nothing and changed nothing in the repository.** Line numbers apply to this commit.
 
@@ -77,8 +77,8 @@ Shelf, Notifications, Settings (our shell)
 Devices service ── zima-connect-net ── phone, computer, home server
 ```
 
-- A new program `zima-connectd` in the Zima Connect repository: only the core and D-Bus, no window. It starts only when there is a paired device or the user is adding one.
-- The interface is ours and described in our repository. If Zima Connect does not hold up, an adapter to KDE Connect will implement the same interface.
+- A new program `zima-connectd` in the Leven Connect repository: only the core and D-Bus, no window. It starts only when there is a paired device or the user is adding one.
+- The interface is ours and described in our repository. If Leven Connect does not hold up, an adapter to KDE Connect will implement the same interface.
 - The Tauri window stays for Windows and other desktops. It is not installed on our desktop. Two copies with the same key must not run at once, a folder lock enforces this.
 - The D-Bus session does not protect against programs of the same user. SMS and screen therefore require confirmation in our window, Flatpak must not access the interface.
 
@@ -118,7 +118,7 @@ SMS, calls and the shelf (polička) get their own interfaces when their turn com
 - **Send:** drag onto the phone in the Shelf. "Posílám" (Sending), "Doručeno" (Delivered), "Dorazí, až se telefon připojí" (It will arrive when the phone connects).
 - **Without a home server:** "Telefon teď není dostupný. Zkusit znovu, až bude?" (The phone is not available now. Try again when it is?) We will offer to hold it on the computer.
 - **Received:** a notification with a preview, Open, Show in folder. Saved into Downloads.
-- Only Settings and the phone app show the name Zima Connect.
+- Only Settings and the phone app show the name Leven Connect.
 
 **Android limits:** a background app must not read the clipboard, so phone → computer requires one tap. Computer → phone can be automatic. Google Play allows SMS and calls only with an exception. One exists for companion device apps, but it has to be requested and is not certain [2].
 
@@ -144,7 +144,7 @@ Z1 and Z2 make sense on their own too, they help today's users of the app as wel
 
 1. [iroh: public servers](https://docs.iroh.computer/iroh-services/relays/public), [shared servers](https://docs.iroh.computer/iroh-services/relays/shared)
 2. [Google Play: SMS and calls](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)
-3. [Zima Connect](https://github.com/jirkacepelka/zima-connect), [enigo 0.3, optional Wayland support](https://crates.io/crates/enigo/0.3.0)
+3. [Leven Connect](https://github.com/jirkacepelka/zima-connect), [enigo 0.3, optional Wayland support](https://crates.io/crates/enigo/0.3.0)
 4. [Justia: IceWhale trademark applications](https://trademarks.justia.com/owners/shanghai-icewhale-technology-limited-4701136)
 
 Sources 1, 2 and 4 read through search results.

@@ -68,7 +68,7 @@ The catch: KWin, colors and shortcuts read the same files (`kwinrc`, `kdeglobals
 
 ## 3.5 Several devices
 
-The Shelf and "My devices" via Zima Connect, see [5](05-zima-connect.md). Principles:
+The Shelf and "My devices" via Leven Connect, see [5](05-zima-connect.md). Principles:
 
 - Everything works without a phone too and nothing pushes it on anyone.
 - What is sent does not open by itself and does not overwrite the clipboard without the person knowing.

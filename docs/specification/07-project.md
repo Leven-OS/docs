@@ -21,7 +21,7 @@ Criterion: what is expensive to change later. Decided by the technical lead unle
 
 ## Licence
 
-- Code GPL-3.0-or-later, because of the tie to KDE and the same as Zima Connect. Own graphics and wallpapers CC BY-SA 4.0. Documentation too.
+- Code GPL-3.0-or-later, because of the tie to KDE and the same as Leven Connect. Own graphics and wallpapers CC BY-SA 4.0. Documentation too.
 - Every file has a header according to the REUSE rules.
 - Used: Albert Sans (SIL OFL), Lucide in mockups (ISC), Papirus (GPL-3.0). Verify the licences again at the source before publication and attach them.
 - Contributions with a sign-off of origin (DCO), without transfer of rights.
@@ -75,7 +75,7 @@ We spend nothing now. Before publishing starts:
 | AI-written code that nobody understands | small parts, tests, written reasons, no code without running it |
 | Changes in Plasma | version 6.6, own interface between the shell and KDE |
 | Paid maintenance of 6.6 ends early | it is a company's commitment. We try moving to a newer Plasma every six months |
-| Zima Connect does not mature | the `Devices1` interface, KDE Connect as a replacement |
+| Leven Connect does not mature | the `Devices1` interface, KDE Connect as a replacement |
 | A virtual machine hides problems | no release without a real PC |
 
 ## Order of work
@@ -83,7 +83,7 @@ We spend nothing now. Before publishing starts:
 1. **Test Linux** in VirtualBox or on a second machine. Requires the owner's consent, a system image is downloaded.
 2. **Prototype**: eight questions from [architecture](04-architecture.md). The first three decide the base.
 3. **P1** in steps: skeleton and tokens → panel → menu → notifications and quick settings → desktop and widgets → decoration and lock → Settings → first run.
-4. In parallel, independently: Zima Connect Z1 and Z2.
+4. In parallel, independently: Leven Connect Z1 and Z2.
 5. Test with five people, adjustments, **P2** (Shelf with devices, simple mode), first public release.
 
 The Shelf basics are in P1 after the desktop and widgets.

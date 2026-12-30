@@ -29,7 +29,7 @@ The rule from the system map applies here too: a ready-made project serves the d
 | Wi-Fi and Bluetooth in a laptop | kernel and firmware package | without a network a person cannot install anything, it must be in the image | 1 |
 | Fingerprint readers | fprintd | only some models, password sign-in must always work | 2 |
 | Webcams, docks, USB sound cards, graphics tablets | kernel, libwacom | check | 2 |
-| Nothing and other phones | Zima Connect, MTP | files over cable and linking | 2 |
+| Nothing and other phones | Leven Connect, MTP | files over cable and linking | 2 |
 
 ## Headphones that also have a microphone
 Owner 24. 12.: trouble when headphones are to play and record voice at the same time.
@@ -47,7 +47,7 @@ WirePlumber controls the switching (`bluetooth.autoswitch-to-headset-profile`), 
 **Done when:** on three different pairs of headphones a call runs through Meet and Discord, after it music plays in quality again and the microphone never fails silently.
 
 ## Watches
-The owner has a **CMF Watch 2**, the family almost nothing from Logitech or Nothing. Watches pair with a phone, not with a computer, so the system has nothing to break on them. The freely available Gadgetbridge for Android lists Watch Pro 2 as mostly supported, we found nothing about the Watch 2 model [9]. Possible benefit for us: notifications and music control on the computer via the phone and Zima Connect. Low priority.
+The owner has a **CMF Watch 2**, the family almost nothing from Logitech or Nothing. Watches pair with a phone, not with a computer, so the system has nothing to break on them. The freely available Gadgetbridge for Android lists Watch Pro 2 as mostly supported, we found nothing about the Watch 2 model [9]. Possible benefit for us: notifications and music control on the computer via the phone and Leven Connect. Low priority.
 
 ## Rules
 - A connected device must not require the command line or downloading a driver.
