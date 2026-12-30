@@ -95,7 +95,7 @@ Ordered by usefulness for mum.
 
 | # | Activity | Where the data comes from | State | Missing |
 |---|---|---|---|---|
-| 1 | **Photos and files from the phone** | the `zarizeni` service | only the card after saving is done (`prijem`) | progress and cancel in Zima Connect (R3 in [25](25-zima-connect-integration.md)) |
+| 1 | **Photos and files from the phone** | the `zarizeni` service | only the card after saving is done (`prijem`) | progress and cancel in Leven Connect (R3 in [25](25-zima-connect-integration.md)) |
 | 2 | **Copying and extracting**, mainly to a USB stick | Files (`prace`) | progress and cancel only in the window | report outward |
 | 3 | **Downloading from the browser** | browser | **nothing with Firefox**, see part 6 | biggest gap |
 | 4 | **Installation from the Store** | Store service | done, cancel too | only draw. Do not show automatic updates |

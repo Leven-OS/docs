@@ -1,4 +1,4 @@
-# 25. Wiring in Zima Connect
+# 25. Wiring in Leven Connect
 
 State: **the owner approved building on 25. 12. 2026. The service, adding a phone and receiving are built (S0 and S2 without the question "Whose is it?"). "Everyone" with LocalSend is built, see part 7a.** Preview: `docs/navrhy/2026-12-25-zima-connect/index.html`.
 I read a large part of the network core and substantial parts of the desktop app in version 0.6.0, commit `802f585`, the server and Android only in the affected places. **I ran nothing**, line numbers apply to this commit. Paths without a folder are in `core/zima-connect-net/src/`.
@@ -9,7 +9,7 @@ I read a large part of the network core and substantial parts of the desktop app
 - **We will wire in the library, not the app.** Our small service `zarizeni` runs separately, only when there is something for it, and talks to the desktop environment over D-Bus.
 - **A file from your own phone is saved right away and we ask afterwards what to do with it. A stranger's is asked about beforehand.** Nothing waits for a person who has left the computer, and nothing of a stranger's is saved without "Yes".
 - It is possible to start even without an app on the phone: Quick Share is in Android, it is enough to turn on "Everyone".
-- Before building Zima Connect must add six things (part 9). The most serious: files from Quick Share and LocalSend can be overwritten and anyone on the network can fill up the program's memory.
+- Before building Leven Connect must add six things (part 9). The most serious: files from Quick Share and LocalSend can be overwritten and anyone on the network can fill up the program's memory.
 
 ## 2. Earlier reservations
 
@@ -51,7 +51,7 @@ I read a large part of the network core and substantial parts of the desktop app
 | Nearby | LocalSend (port 53317 TCP and UDP), Quick Share (same Wi-Fi only, the protocol is not published and may change) |
 | What it sends | files up to 20 GB, texts, links, ringing, notifications, battery, SMS, calls, screen, control |
 | For other programs | a Rust library, the interface may change between versions. **D-Bus, a command or a windowless service do not exist** |
-| Data | a folder with the key, pairings and settings, files in `Stažené/Zima Connect` |
+| Data | a folder with the key, pairings and settings, files in `Stažené/Leven Connect` |
 | Memory | not measured. The app carries a whole browser (WebKitGTK), the library does not |
 
 What we lack for wiring in, verified in the code:
@@ -81,11 +81,11 @@ I did not verify Phone Link at the source.
 | Variant | Advantages | Disadvantages |
 |---|---|---|
 | **A. Our service over the library** | no window or browser in memory, a crash does not bring down the panel, our rules and texts, the engine can be replaced | we write and maintain a small program, the library changes its interface |
-| B. A service `zima-connectd` in the Zima Connect repository (proposal from [5](05-zima-connect.md)) | one author for everything | our rules, folders and D-Bus would live in another project, every change through two releases |
+| B. A service `zima-connectd` in the Leven Connect repository (proposal from [5](05-zima-connect.md)) | one author for everything | our rules, folders and D-Bus would live in another project, every change through two releases |
 | C. The ready-made app in the background | least work | a second window, second settings, browser memory, own updates |
 | D. The library directly in the shell | no D-Bus | a network crash brings down the panel, contradicts [4](04-architecture.md) |
 
-**Recommendation: A.** Compared with document 5 it changes only where the program lives: with us in `platform/sluzby/zarizeni`, as document 4 already says. The library version is pinned to a commit and recorded in [22](22-dependencies.md), we approve a new one. General things (progress, cancel, turning off) belong in Zima Connect, they serve Windows and Android too.
+**Recommendation: A.** Compared with document 5 it changes only where the program lives: with us in `platform/sluzby/zarizeni`, as document 4 already says. The library version is pinned to a commit and recorded in [22](22-dependencies.md), we approve a new one. General things (progress, cancel, turning off) belong in Leven Connect, they serve Windows and Android too.
 
 ```
 Quick settings · notifications · Shelf · Files · Settings
@@ -138,7 +138,7 @@ The base from [5](05-zima-connect.md), with changes: `Mode` (off, mine, everyone
 **Cards** (done, progress, link, text) are a temporary form. The service sends the thing, the progress and the offered actions through one interface and today `RadekOznameni` draws them; the island will later replace it without changing the service.
 
 - **More:** Save elsewhere, To Shelf, Copy, Delete. Three choices at once are enough, five would be a wall.
-- **Several files** are one card: "12 photos from Jana's phone", Show in folder. The service puts them together as long as Zima Connect does not send them as a whole.
+- **Several files** are one card: "12 photos from Jana's phone", Show in folder. The service puts them together as long as Leven Connect does not send them as a whole.
 - **Large file:** after 2 s a card with progress and Cancel, then it changes into the finished one.
 - **Link:** shows the web address, an Open button. **Text:** Copy, To Shelf. The content of the text is not shown, it may be a password; "Show" reveals it.
 - Copying texts from my devices automatically: a choice in Settings, off by default.
@@ -180,11 +180,11 @@ A stranger's window waits 60 s and does not count down the remaining time, so as
 
 **Settings › Devices › Phone and sharing.** At the top the state and three choices, then the list of devices, Add phone. For a device: whose it is, what it may do (files and texts, notifications, ringing), Ring, Remove. Under the More row: where to save, copy texts automatically, LocalSend, Quick Share, name nearby, connection outside home too.
 
-**Notifications from the phone.** Off by default. They show like others, with the phone's name, only a count on the lock, and can be muted separately. As long as Zima Connect does not send their number, they cannot be deleted or replied to from the computer. Android 15 hides sensitive notifications from other apps [6].
+**Notifications from the phone.** Off by default. They show like others, with the phone's name, only a count on the lock, and can be muted separately. As long as Leven Connect does not send their number, they cannot be deleted or replied to from the computer. Android 15 hides sensitive notifications from other apps [6].
 
 ## 7a. "Everyone" as built (29. 12. 2026)
 
-**LocalSend is the library's** (`zima_connect_net::localsend`), used by `platform/services/devices/src/strangers.rs`; the window, tile, panel symbol and settings are ours. The library was fixed for it at commit `1da9858`: it presents the client certificate the official app (1.19.1) requires, limits requests (B6), writes a file aside and checks space (B7) and listens on nothing while hidden. The same library serves the Zima Connect apps, so they get the fixes too. The protocol is [LocalSend v2](https://github.com/localsend/protocol), checked against the source of the official app. Quick Share is unchanged, so its parts of B6 and B7 remain.
+**LocalSend is the library's** (`zima_connect_net::localsend`), used by `platform/services/devices/src/strangers.rs`; the window, tile, panel symbol and settings are ours. The library was fixed for it at commit `1da9858`: it presents the client certificate the official app (1.19.1) requires, limits requests (B6), writes a file aside and checks space (B7) and listens on nothing while hidden. The same library serves the Leven Connect apps, so they get the fixes too. The protocol is [LocalSend v2](https://github.com/localsend/protocol), checked against the source of the official app. Quick Share is unchanged, so its parts of B6 and B7 remain.
 
 - Off by default. The port (53317) is open only while "Everyone" is on; the choice lives in the runtime folder, so it ends with the session.
 - Nothing is written before "Yes". A file is written aside and renamed only when whole; size, count, name, time and connection limits; 100 MB of disk stays free.
@@ -216,7 +216,7 @@ Not as designed yet:
 - **Service rights:** no administrator, writing only into its own folder and Downloads, no new privileges, memory ceiling. Never content, file names or pairing code into logs.
 - **Internet:** "outside home" is off by default, because today it goes through public iroh servers. Settings lists it among the things that reach outside ([6](06-quality.md)).
 
-## 9. Brief for the Zima Connect repository
+## 9. Brief for the Leven Connect repository
 
 By importance. R1 to R6 before our building, others in parallel. Nothing sent to GitHub.
 
@@ -275,7 +275,7 @@ Every stage: screenshots in dark and light, 1366×768, 4K and 150 % font, keyboa
 
 Ruled out: automatic opening of received things, a shared clipboard by itself, a shelf on the server, a separate window for transfers.
 
-**Comparison with ROZHODNUTI.md:** the island is not being built · quick settings is one surface without headings and dividers, tiles separate · the side panel still has three parts · color only on the switched-on and the primary · the more complex only after clicking · nothing in the background without a reason. **One departure:** the service lives with us, not in Zima Connect.
+**Comparison with ROZHODNUTI.md:** the island is not being built · quick settings is one surface without headings and dividers, tiles separate · the side panel still has three parts · color only on the switched-on and the primary · the more complex only after clicking · nothing in the background without a reason. **One departure:** the service lives with us, not in Leven Connect.
 
 ## 12. What the owner decided and what remains
 

@@ -95,7 +95,7 @@ From the USB stick a try-out system boots with one Install button. On every scre
 | 6 Progress | one bar, "do not switch off" | log |
 | 7 Done | Restart, remove the USB stick | how to get to Windows |
 
-**Only at first run:** Wi-Fi, approving updates, file migration, Zima Connect, appearance. Everything can be skipped. The account is in installation, so that no further program with administrator rights has to run before sign-in.
+**Only at first run:** Wi-Fi, approving updates, file migration, Leven Connect, appearance. Everything can be skipped. The account is in installation, so that no further program with administrator rights has to run before sign-in.
 
 ## When it stops and what it says
 | It detects | It says |
