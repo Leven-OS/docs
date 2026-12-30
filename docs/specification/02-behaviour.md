@@ -143,7 +143,7 @@ Our own app, ten sections: Overview, Internet, Devices, Display and sound, Appea
 - **Appearance:** theme, color, transparency, blur, wallpaper. **Windows:** with or without gaps, corner radius, reduce motion, snapping, offer of other windows, layout bar. **Panel and menu:** shape, size, hiding, date and seconds in the clock, most frequent apps. **Sound:** volume and output. **Display:** night light, size of text and controls 100 to 200 %, only sizes at which the menu fits are offered. KWin remembers it for each screen separately.
 - "Vrátit výchozí vzhled" (Restore default appearance) restores the whole appearance, it does not touch pinned apps.
 - A second launch shows the already open window.
-- What P1 does not have yet opens Plasma's settings under the name "Pokročilé nastavení systému" (Advanced system settings). None of the ten test tasks leads there.
+- What Leven does not have of its own opens a single vetted KDE settings page from the "More options" row of the matching page (owner, 27 December 2026), never the whole KDE settings program. None of the ten test tasks leads there.
 
 ## First run (P1)
 
